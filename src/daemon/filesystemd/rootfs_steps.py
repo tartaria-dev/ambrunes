@@ -41,7 +41,7 @@ def mount_step_base(user_dir: Path, suid_start: int, sgid_start: int, *_: int) -
         (user_dir / directory).mkdir(parents=True, exist_ok=True)
 
     for directory in symlinked_dirs:
-        os.symlink(user_dir / "rootfs/usr" / directory, user_dir / "rootfs" / directory)
+        os.symlink(f"usr/{directory}", user_dir / "rootfs" / directory)
 
     for directory in placeholder_dirs + symlinked_dirs:
         os.chown(user_dir / "rootfs" / directory, suid_start, sgid_start, follow_symlinks=False)

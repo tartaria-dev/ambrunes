@@ -64,6 +64,7 @@ def rootfs_mount(user: str) -> None:
         try:
             rootfs_unmount(user)
         except Exception:
+            operational_users.discard(user)
             logger.exception("Unable to unmount rootfs.")
 
         raise
