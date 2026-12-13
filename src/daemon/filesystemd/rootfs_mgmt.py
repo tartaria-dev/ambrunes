@@ -14,14 +14,13 @@ from shared.utils import (
 )
 
 from .main_constants import RW_LIB_DIR
-from .mount_utils import dir_isactive, usr_get_subids
 from .rootfs_steps import (
     mount_step_base,
-    mount_step_lower,
-    mount_step_upper,
+    mount_step_overlay,
     unmount_step_clean,
     unmount_step_recurse,
 )
+from .rootfs_utils import dir_isactive, usr_get_subids
 
 ### set local constants
 
@@ -56,7 +55,7 @@ def rootfs_mount(user: str) -> None:
     operational_users.add(user)
 
     try:
-        for step in (mount_step_base, mount_step_lower, mount_step_upper):
+        for step in (mount_step_base, mount_step_overlay):
             check_shutdown_state()
             step(user_dir, suid_start, sgid_start, suid_range, sgid_range)
     except Exception:

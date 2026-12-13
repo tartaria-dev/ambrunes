@@ -43,6 +43,7 @@ def container_cmd(user_hash: str) -> None:
             "label=disable",
             "--security-opt",
             "apparmor=unconfined",
+            "--sdnotify=ignore",
             "--pids-limit=-1",
             "--user",
             "root:root",

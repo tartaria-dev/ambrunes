@@ -10,9 +10,21 @@ from typing import Final
 RW_LIB_DIR: Final = Path("/var/lib/cshell")
 RO_LIB_DIR: Final = Path("/usr/lib/cshell")
 
-### shared lists/tuples (RO)
+### shared tuples (RO)
 
-child_dirs: Final = ("bin", "sbin", "lib", "lib64", "etc", "var", "srv", "opt", "usr")
-parent_dirs: Final = tuple(
-    f"{base}/{sub}" for base in ("rootfs", "overlay/base") for sub in child_dirs
-) + ("rootfs", "overlay/base")
+merged_dirs: Final = ("etc", "var", "srv", "opt", "usr")
+placeholder_dirs: Final = ("home", "root", "tmp", "run", "sys", "dev", "proc")
+symlinked_dirs: Final = ("bin", "sbin", "lib", "lib64")
+
+sfsdir_struct: Final = tuple(f"staticfs/{directory}" for directory in ("etc", "var"))
+
+rfsdir_struct: Final = tuple(
+    f"rootfs/{directory}"
+    for directories in (merged_dirs, placeholder_dirs)
+    for directory in directories
+)
+ovldir_struct: Final = tuple(
+    f"overlayfs/{directory}/{subdir}"
+    for directory in merged_dirs
+    for subdir in ("work", "upper")
+)
