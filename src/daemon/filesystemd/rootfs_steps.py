@@ -46,6 +46,7 @@ def mount_step_base(user_dir: Path, suid_start: int, sgid_start: int, *_: int) -
     for directory in placeholder_dirs + symlinked_dirs:
         os.chown(user_dir / "rootfs" / directory, suid_start, sgid_start, follow_symlinks=False)
 
+    os.chown(user_dir / "rootfs", suid_start, sgid_start)
     os.chown(user_dir, suid_start, sgid_start)
     os.chmod(user_dir, 0o700)
 
