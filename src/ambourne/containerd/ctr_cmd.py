@@ -8,23 +8,23 @@ import socket
 
 from shared.utils import check_shutdown_state, run, shutdown
 
-### CShell container command (entirely too long)
+### Ambourne container command (entirely too long)
 
 
 def container_cmd(user_hash: str) -> None:
     if (
         run(
-            ["podman", "container", "exists", f"cshell-{user_hash}"], check=False
+            ["podman", "container", "exists", f"ambourne-{user_hash}"], check=False
         ).returncode
         == 0
     ):
-        run(["podman", "container", "rm", "-if", f"cshell-{user_hash}"])
+        run(["podman", "container", "rm", "-if", f"ambourne-{user_hash}"])
 
     uid = os.getuid()
     gid = os.getgid()
     home = os.environ["HOME"]
     user = getpass.getuser()
-    name = f"cshell-{user_hash}"
+    name = f"ambourne-{user_hash}"
     urun = f"/run/user/{uid}"
 
     run(
@@ -76,7 +76,7 @@ def container_cmd(user_hash: str) -> None:
             "--volume",
             "/usr/bin/distrobox-init:/usr/bin/entrypoint:ro",
             "--volume",
-            "/usr/lib/cshell/utils/host-spawn:/usr/local/bin/host-spawn:ro",
+            "/usr/lib/ambourne/utils/host-spawn:/usr/local/bin/host-spawn:ro",
             "--volume",
             f"{urun}:{urun}:rslave",
             "--volume",
@@ -111,7 +111,7 @@ def container_cmd(user_hash: str) -> None:
             "--entrypoint",
             "/usr/bin/entrypoint",
             "--rootfs",
-            f"/var/lib/cshell/{user_hash}/rootfs",
+            f"/var/lib/ambourne/{user_hash}/rootfs",
             "--name",
             user,
             "--user",
@@ -129,14 +129,14 @@ def container_cmd(user_hash: str) -> None:
             "--additional-packages",
             "",
             "--",
-            "/usr/lib/cshell/utils/ignition",
+            "/usr/lib/ambourne/utils/ignition",
         ]
     )
 
     while True:
         check_shutdown_state()
 
-        podlogs = run(["podman", "logs", f"cshell-{user_hash}"]).stdout
+        podlogs = run(["podman", "logs", f"ambourne-{user_hash}"]).stdout
 
         if any(
             line.startswith("container_setup_done") for line in podlogs.splitlines()
@@ -151,7 +151,7 @@ def container_cmd(user_hash: str) -> None:
                         "inspect",
                         "-f",
                         "{{.State.Running}}",
-                        f"cshell-{user_hash}",
+                        f"ambourne-{user_hash}",
                     ]
                 ).stdout.strip()
             )

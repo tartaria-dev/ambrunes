@@ -31,7 +31,7 @@ def attempt_shutdown(exit_code: int = 0) -> NoReturn:
     try:
         container_stop()
     except Exception:
-        logger.exception("Failed to stop CShell.")
+        logger.exception("Failed to stop Ambourne (user).")
         exit_code = 1
 
     logger.info("=== Shut down. ===")
@@ -69,11 +69,11 @@ def main() -> None:
         logger.info("Received SIGTERM, shutting down.")
         attempt_shutdown()
     except Exception:
-        logger.exception("CShell startup failed unexpectedly.")
+        logger.exception("Ambourne startup failed unexpectedly.")
         attempt_shutdown(1)
 
     logger.info("=== Started up. ===")
-    notify("--ready", "--status", "CShell is running.")
+    notify("--ready", "--status", "Ambourne (user) is running.")
 
     try:
         exit_code = 0
@@ -83,7 +83,7 @@ def main() -> None:
         logger.info("Received SIGTERM, shutting down.")
     except Exception:
         exit_code = 1
-        logger.exception("CShell supervisor crashed unexpectedly.")
+        logger.exception("Supervisor crashed unexpectedly.")
 
     attempt_shutdown(exit_code)
 
