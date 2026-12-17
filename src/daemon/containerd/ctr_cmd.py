@@ -78,8 +78,6 @@ def container_cmd(user_hash: str) -> None:
             "--volume",
             "/usr/lib/cshell/utils/host-spawn:/usr/local/bin/host-spawn:ro",
             "--volume",
-            "/usr/lib/cshell/utils/synergy:/usr/local/bin/synergy:ro",
-            "--volume",
             f"{urun}:{urun}:rslave",
             "--volume",
             f"{home}:{home}:rslave",
