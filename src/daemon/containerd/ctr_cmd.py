@@ -96,6 +96,8 @@ def container_cmd(user_hash: str) -> None:
             "--volume",
             "/etc/hostname:/etc/hostname:ro",
             "--volume",
+            "/etc/dshellext_state:/etc/dshellext_state:ro",
+            "--volume",
             "/dev/null:/run/.distrobox.rootless:ro",
             "--volume",
             "/dev/null:/.containersetupdone:ro",
