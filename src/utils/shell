@@ -142,7 +142,7 @@ def main() -> None:
         or os.environ.get("AMB_BYPASS") == "1"
     ):
         host_shell(*sys.argv[1:])
-    elif (Path.home() / ".config/cshell/disable").exists():
+    elif (Path.home() / ".config/ambourne/disable").exists():
         host_shell("-l")
     elif "rd.live.image" in Path("/proc/cmdline").read_text():
         print("Running on a Live ISO.")
