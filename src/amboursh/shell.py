@@ -38,8 +38,8 @@ def main_shell() -> None:
             if (Path.home() / ".cache/ambourne-restart").exists():
                 print("\n")
                 os.execvpe(
-                    "/usr/lib/ambrunes/utils/ambsh",
-                    ["/usr/lib/ambrunes/utils/ambsh"],
+                    "amboursh",
+                    ["amboursh"],
                     {**os.environ, "TMSG": "Restarting..."},
                 )
             else:

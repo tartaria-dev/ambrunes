@@ -13,14 +13,14 @@ from shared.utils import (
     usr_calchash,
 )
 
-from .main_constants import RW_LIB_DIR
-from .rootfs_steps import (
+from .constants import RW_LIB_DIR
+from .mntsteps import (
     mount_step_base,
     mount_step_overlay,
     unmount_step_clean,
     unmount_step_recurse,
 )
-from .rootfs_utils import dir_isactive, usr_get_subids
+from .utilities import dir_isactive, usr_get_subids
 
 ### set local constants
 
@@ -39,9 +39,7 @@ def rootfs_mount(user: str) -> None:
     elif (Path("/var/home") / user / ".config/ambourne/disable").exists():
         raise OperationRefusedError("target user has Ambourne disabled")
     elif user in operational_users:
-        raise OperationRefusedError(
-            "target user already has Ambourne rootfs mounted"
-        )
+        raise OperationRefusedError("target user already has Ambourne rootfs mounted")
 
     logger.info("Mounting Ambourne (filesystem) rootfs for user %s...", user)
 
@@ -88,9 +86,7 @@ def rootfs_unmount(user: str) -> None:
         operational_users.discard(user)
         return
     elif user not in operational_users:
-        raise OperationRefusedError(
-            "target user already has Ambourne rootfs unmounted"
-        )
+        raise OperationRefusedError("target user already has Ambourne rootfs unmounted")
 
     logger.info("Unmounting Ambourne (filesystem) rootfs for user %s...", user)
 

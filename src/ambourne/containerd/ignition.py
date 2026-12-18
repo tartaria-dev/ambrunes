@@ -35,7 +35,7 @@ def shellprep() -> None:
                 echo "To help counteract this, some commands are already linked from the host:"
                 echo -e "distrobox, distrobox-*, podman, flatpak, niri, noctalia/dms, bootc\n"
                 echo "For help on executing commands on the host and managing this container:"
-                echo -e "ambrun --help\n"
+                echo -e "ambourun --help\n"
                 echo "To hide this lovely, friendly, first-run notice and never see it again:"
                 echo -e "touch ~/.config/ambourne/suppress-notice\n"
             end

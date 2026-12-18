@@ -9,13 +9,13 @@ from typing import Final
 
 from shared.utils import CommandError, run
 
-from .main_constants import (
+from .constants import (
     ovldir_struct,
     placeholder_dirs,
     rfsdir_struct,
     symlinked_dirs,
 )
-from .rootfs_utils import dir_isactive, get_runtime_dir, mount_overlay
+from .utilities import dir_isactive, get_runtime_dir, mount_overlay
 
 ### set local constants
 
@@ -44,7 +44,12 @@ def mount_step_base(user_dir: Path, suid_start: int, sgid_start: int, *_: int) -
         os.symlink(f"usr/{directory}", user_dir / "rootfs" / directory)
 
     for directory in placeholder_dirs + symlinked_dirs:
-        os.chown(user_dir / "rootfs" / directory, suid_start, sgid_start, follow_symlinks=False)
+        os.chown(
+            user_dir / "rootfs" / directory,
+            suid_start,
+            sgid_start,
+            follow_symlinks=False,
+        )
 
     os.chown(user_dir / "rootfs", suid_start, sgid_start)
     os.chown(user_dir, suid_start, sgid_start)

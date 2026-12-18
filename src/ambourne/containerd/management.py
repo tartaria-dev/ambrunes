@@ -9,8 +9,8 @@ from pathlib import Path
 
 from shared.utils import check_shutdown_state, run, shutdown
 
-from .ctr_cmd import container_cmd
-from .ctr_utils import (
+from .command import container_cmd
+from .utilities import (
     filesystemd_call,
     get_filesystemd_state,
     user_hash,

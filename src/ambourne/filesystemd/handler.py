@@ -10,7 +10,7 @@ import struct
 
 from shared.classes import OperationRefusedError, ShutdownRequested
 
-from .rootfs_mgmt import (
+from .management import (
     operational_users,
     rootfs_mount,
     rootfs_unmount,

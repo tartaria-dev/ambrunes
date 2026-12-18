@@ -14,8 +14,8 @@ from shared.utils import (
     shutdown,
 )
 
-from .main_mgmt import container_start, container_stop
-from .main_monitor import container_supervisor
+from .management import container_start, container_stop
+from .supervisor import container_supervisor
 
 ### local constants
 

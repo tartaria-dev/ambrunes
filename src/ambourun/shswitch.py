@@ -44,7 +44,7 @@ def cmd_switch_shell() -> None:
     print("[-i-] Please authenticate when prompted.")
 
     try:
-        run([*CMD_SPAWN, "sudo", "ambrun", "--shell-switcher-internal", TARGET_SHELL])
+        run([*CMD_SPAWN, "sudo", "ambourun", "--shell-switcher-internal", TARGET_SHELL])
         run([*CMD_SPAWN, "systemctl", "--user", "daemon-reload"])
     except (subprocess.SubprocessError, OSError) as err:
         print(f"[!!!] Failed to switch desktop shell: {err}")
@@ -174,7 +174,7 @@ def rollback() -> NoReturn:
         [
             *CMD_SPAWN,
             "sudo",
-            "ambrun",
+            "ambourun",
             "--shell-switcher-internal",
             CURRENT_SHELL,
             "-k",

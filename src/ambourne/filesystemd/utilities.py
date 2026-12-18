@@ -23,10 +23,10 @@ def dir_isactive(directory: Path) -> bool:
 
 def get_runtime_dir() -> Path:
     runtime_dir = os.environ.get("RUNTIME_DIRECTORY")
-    
+
     if not runtime_dir:
         raise ValueError("RUNTIME_DIRECTORY not set, running outside of systemd?")
-    
+
     return Path(runtime_dir)
 
 

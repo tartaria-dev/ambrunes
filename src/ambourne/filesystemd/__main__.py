@@ -6,7 +6,6 @@ import logging
 import os
 import socketserver
 import threading
-from pathlib import Path
 from typing import Final, NoReturn
 
 from shared.utils import (
@@ -17,10 +16,10 @@ from shared.utils import (
     shutdown,
 )
 
-from .main_constants import RO_LIB_DIR, sfsdir_struct
-from .main_handler import RequestHandler
-from .rootfs_mgmt import rootfs_clean_all, rootfs_unmount_all
-from .rootfs_utils import get_runtime_dir, mount_erofs
+from .constants import RO_LIB_DIR, sfsdir_struct
+from .handler import RequestHandler
+from .management import rootfs_clean_all, rootfs_unmount_all
+from .utilities import get_runtime_dir, mount_erofs
 
 ### set constants
 

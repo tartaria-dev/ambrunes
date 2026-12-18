@@ -76,7 +76,7 @@ def container_cmd(user_hash: str) -> None:
             "--volume",
             "/usr/bin/distrobox-init:/usr/bin/entrypoint:ro",
             "--volume",
-            "/usr/lib/ambrunes/utils/host-spawn:/usr/local/bin/host-spawn:ro",
+            "/usr/libexec/host-spawn:/usr/local/bin/host-spawn:ro",
             "--volume",
             f"{urun}:{urun}:rslave",
             "--volume",
@@ -97,6 +97,8 @@ def container_cmd(user_hash: str) -> None:
             "/etc/hostname:/etc/hostname:ro",
             "--volume",
             "/etc/dshellext_state:/etc/dshellext_state:ro",
+            "--volume",
+            "/usr/lib/ambrunes/ambourne/ignition.py:/usr/bin/ignition",
             "--volume",
             "/dev/null:/run/.distrobox.rootless:ro",
             "--volume",
@@ -129,7 +131,7 @@ def container_cmd(user_hash: str) -> None:
             "--additional-packages",
             "",
             "--",
-            "/usr/lib/ambrunes/utils/ignition",
+            "/usr/bin/ignition",
         ]
     )
 
