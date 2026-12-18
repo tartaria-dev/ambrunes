@@ -1,5 +1,5 @@
 [Unit]
-Description=CShell Filesystem Management
+Description=Ambourne Filesystem Management
 RequiresMountsFor=/var
 Before=systemd-user-sessions.service
 ConditionKernelCommandLine=!rd.live.image
@@ -12,11 +12,11 @@ NotifyAccess=all
 KillSignal=SIGTERM
 KillMode=mixed
 TimeoutStopSec=120
-RuntimeDirectory=cshell-filesystemd
+RuntimeDirectory=ambourne-filesystemd
 RuntimeDirectoryMode=0755
-StateDirectory=cshell
+StateDirectory=ambourne
 StateDirectoryMode=0711
-Environment=PYTHONPATH=/usr/lib/cshell/daemon
+Environment=PYTHONPATH=/usr/lib/cherries/ambourne:/usr/lib/cherries
 ExecStart=/usr/bin/python3 -m filesystemd
 Restart=on-failure
 RestartSec=2

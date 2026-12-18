@@ -16,14 +16,14 @@ user_hash = usr_calchash(getpass.getuser())
 
 def get_filesystemd_state() -> str:
     return run(
-        ["systemctl", "is-failed", "cshell-filesystemd"], check=False, timeout=10
+        ["systemctl", "is-failed", "ambourne-filesystemd"], check=False, timeout=10
     ).stdout.strip()
 
 
 def filesystemd_call(action: str, timeout: float = 120) -> str:
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
         sock.settimeout(timeout)
-        sock.connect("/run/cshell-filesystemd/fsrequests.sock")
+        sock.connect("/run/ambourne-filesystemd/fsrequests.sock")
         sock.sendall(f"{action}\n".encode())
 
         with sock.makefile("r") as reply:

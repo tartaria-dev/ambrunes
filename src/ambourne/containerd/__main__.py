@@ -31,7 +31,7 @@ def attempt_shutdown(exit_code: int = 0) -> NoReturn:
     try:
         container_stop()
     except Exception:
-        logger.exception("Failed to stop Ambourne (user).")
+        logger.exception("Failed to stop Ambourne (container).")
         exit_code = 1
 
     logger.info("=== Shut down. ===")
@@ -73,7 +73,7 @@ def main() -> None:
         attempt_shutdown(1)
 
     logger.info("=== Started up. ===")
-    notify("--ready", "--status", "Ambourne (user) is running.")
+    notify("--ready", "--status", "Ambourne (container) is running.")
 
     try:
         exit_code = 0

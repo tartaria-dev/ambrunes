@@ -1,15 +1,17 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-only
 
 ### imports
 
 import hashlib
 import os
+import pwd
 import subprocess
 import sys
 import textwrap
 import time
 from pathlib import Path
+from typing import NoReturn
 
 ### set escape colors
 
@@ -20,13 +22,14 @@ RED = "\033[31m"
 ### utilities
 
 
-def fallback_shell() -> None:
-    os.execvpe("bash", ["bash", "-l"], {**os.environ, "CSHELL_BYPASS": "1"})
+def host_shell(*args: str, bypass: bool = False) -> NoReturn:
+    env = {**os.environ, "AMB_BYPASS": "1"} if bypass else dict(os.environ)
+    os.execve("/usr/bin/bash", ["bash", *args], env)
 
 
 def get_containerd_state() -> str:
     return subprocess.run(
-        ["systemctl", "--user", "is-failed", "cshell-containerd"],
+        ["systemctl", "--user", "is-failed", "ambourne-containerd"],
         text=True,
         capture_output=True,
         check=False,
@@ -51,7 +54,7 @@ def errmsg_entry() -> None:
         Something went wrong while trying to enter your container shell.
         Logs containing relevant information can be viewed with the following command:{NORM}
 
-        {GRAY}journalctl --user -xeu cshell-containerd{NORM}
+        {GRAY}journalctl --user -xeu ambourne-containerd{NORM}
 
         {RED}Manual intervention/debugging may be required.
         Falling back to host shell...{NORM}
@@ -68,7 +71,7 @@ def errmsg_timeout() -> None:
         It has taken longer than 60 seconds for your container shell to start.
         Logs containing relevant information can be viewed with the following command:{NORM}
 
-        {GRAY}journalctl --user -xeu cshell-containerd{NORM}
+        {GRAY}journalctl --user -xeu ambourne-containerd{NORM}
 
         {RED}Manual intervention/debugging may be required.
         Falling back to host shell...{NORM}
@@ -85,7 +88,7 @@ def errmsg_servfail() -> None:
         Your container shell has failed to start.
         Logs containing relevant information can be viewed with the following command:{NORM}
 
-        {GRAY}journalctl --user -xeu cshell-containerd{NORM}
+        {GRAY}journalctl --user -xeu ambourne-containerd{NORM}
 
         {RED}Manual intervention/debugging may be required.
         Falling back to host shell...{NORM}
@@ -93,37 +96,37 @@ def errmsg_servfail() -> None:
     )
 
 
-### CShell entry logic
+### Ambourne container entry logic
 
 
 def main_shell() -> None:
     machine_id = Path("/etc/machine-id").read_text().strip()
-    user = os.environ["USER"]
+    user = pwd.getpwuid(os.getuid()).pw_name
     user_hash = hashlib.sha256((machine_id + user).encode()).hexdigest()
     try_counter = 0
 
-    subprocess.run(["rm", "-f", Path.home() / ".cache/cshell-restart"], check=False)
+    subprocess.run(["rm", "-f", Path.home() / ".cache/ambourne-restart"], check=False)
 
     while try_counter < 10:
         try:
             subprocess.run(
-                ["distrobox-enter", f"cshell-{user_hash}", "--", "/bin/fish", "-l"],
+                ["distrobox-enter", f"ambourne-{user_hash}", "--", "/bin/fish", "-l"],
                 check=True,
             )
             sys.exit(0)
         except (subprocess.SubprocessError, OSError):
-            if (Path.home() / ".cache/cshell-restart").exists():
+            if (Path.home() / ".cache/ambourne-restart").exists():
                 print("\n")
                 os.execvpe(
-                    "/usr/lib/cshell/utils/shell",
-                    ["/usr/lib/cshell/utils/shell"],
+                    "/usr/lib/cherries/utils/shell",
+                    ["/usr/lib/cherries/utils/shell"],
                     {**os.environ, "TMSG": "Restarting..."},
                 )
             else:
                 try_counter = try_counter + 1
 
     errmsg_entry()
-    fallback_shell()
+    host_shell("-l", bypass=True)
 
 
 ### main logic
@@ -132,18 +135,38 @@ def main_shell() -> None:
 def main() -> None:
     waited_secs = 0
 
+    if (
+        not set(sys.argv[1:]) <= {"-i", "-l", "--login"}
+        or not os.isatty(0)
+        or not os.isatty(2)
+        or os.environ.get("AMB_BYPASS") == "1"
+    ):
+        host_shell(*sys.argv[1:])
+    elif (Path.home() / ".config/cshell/disable").exists():
+        host_shell("-l")
+    elif "rd.live.image" in Path("/proc/cmdline").read_text():
+        print("Running on a Live ISO.")
+        print("Ambourne is disabled on Live ISOs. Install to get the full experience.")
+        host_shell("-l")
+    elif os.environ.get("TERM") == "linux":
+        print("Detected TTY, entering host shell.")
+        host_shell("-l")
+    elif os.geteuid() < 1000:
+        print("Detected root user, entering host shell.")
+        host_shell("-l")
+
     if get_containerd_state() == "active":
         main_shell()
     elif get_containerd_state() not in ("active", "failed"):
         if get_containerd_state() == "inactive":
             try:
                 subprocess.run(
-                    ["systemctl", "--user", "start", "cshell-containerd"],
+                    ["systemctl", "--user", "start", "ambourne-containerd"],
                     check=False,
                 )
             except (subprocess.SubprocessError, OSError):
                 errmsg_servfail()
-                fallback_shell()
+                host_shell("-l", bypass=True)
 
         while get_containerd_state() not in ("active", "failed"):
             waited_secs = waited_secs + 1
@@ -152,17 +175,20 @@ def main() -> None:
 
             if waited_secs > 60:
                 errmsg_timeout()
-                fallback_shell()
+                host_shell("-l", bypass=True)
 
         if get_containerd_state() == "active":
             main_shell()
         else:
             errmsg_servfail()
-            fallback_shell()
+            host_shell("-l", bypass=True)
     else:
         errmsg_servfail()
-        fallback_shell()
+        host_shell("-l", bypass=True)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        host_shell("-l", bypass=True)

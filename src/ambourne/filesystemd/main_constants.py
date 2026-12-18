@@ -7,8 +7,8 @@ from typing import Final
 
 ### shared constants (RO)
 
-RW_LIB_DIR: Final = Path("/var/lib/cshell")
-RO_LIB_DIR: Final = Path("/usr/lib/cshell")
+RW_LIB_DIR: Final = Path("/var/lib/ambourne")
+RO_LIB_DIR: Final = Path("/usr/lib/cherries")
 
 ### shared tuples (RO)
 

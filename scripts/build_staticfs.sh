@@ -38,7 +38,7 @@ build_install_pkgs() {
 }
 
 build_static_dsk() {
-    mkdir -p /usr/lib/cshell/staticfs
+    mkdir -p /usr/lib/cherries/staticfs
 
     sed -i 's/^#DisableSandbox/DisableSandbox/' /etc/pacman.conf # sandbox no worky in rootless container
 

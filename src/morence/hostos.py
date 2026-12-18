@@ -35,7 +35,7 @@ def cmd_sys_devmode() -> None:
     print(
         textwrap.dedent("""\
         [-i-] Enabling developer mode for this boot.
-        [-i-] A writable overlay will be mounted over /usr and CShell services will be stopped.
+        [-i-] A writable overlay will be mounted over /usr and Ambourne services will be stopped.
         [-i-] Press Enter to proceed, or CTRL+C to abort.
         """)
     )
@@ -60,13 +60,13 @@ def cmd_sys_devmode() -> None:
 
     if not AMB_IS_DISABLED:
         try:
-            run([*CMD_SPAWN, "systemctl", "--user", "stop", "cshell-containerd"])
+            run([*CMD_SPAWN, "systemctl", "--user", "stop", "ambourne-containerd"])
         except (subprocess.SubprocessError, OSError) as err:
             print(f"[!!!] Failed to stop user Ambourne service: {err}")
             sys.exit(1)
 
     try:
-        run([*CMD_SPAWN, "pkexec", "systemctl", "stop", "cshell-filesystemd"])
+        run([*CMD_SPAWN, "pkexec", "systemctl", "stop", "ambourne-filesystemd"])
     except (subprocess.SubprocessError, OSError) as err:
         print(f"[!!!] Failed to stop system Ambourne service: {err}")
         sys.exit(1)

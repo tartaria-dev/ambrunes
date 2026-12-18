@@ -28,16 +28,16 @@ def shellprep() -> None:
         alias hyfetch="fastfetch --logo /usr/share/tartaria/ascii-logo/logo.txt"
 
         function fish_greeting
-            if not test -e ~/.config/cshell/suppress-notice
+            if not test -e ~/.config/ambourne/suppress-notice
                 echo "Welcome! This is a per-user container that acts as your shell."
                 echo -e "Changes besides those to your homedir reset on reboot/shutdown.\n"
                 echo "Since this is a container, some commands may have undefined behavior."
                 echo "To help counteract this, some commands are already linked from the host:"
                 echo -e "distrobox, distrobox-*, podman, flatpak, niri, noctalia/dms, bootc\n"
                 echo "For help on executing commands on the host and managing this container:"
-                echo -e "bushy --help\n"
+                echo -e "morence --help\n"
                 echo "To hide this lovely, friendly, first-run notice and never see it again:"
-                echo -e "touch ~/.config/cshell/suppress-notice\n"
+                echo -e "touch ~/.config/ambourne/suppress-notice\n"
             end
         end
 
@@ -104,7 +104,7 @@ def main() -> None:
     shellprep()
     cmdprep()
 
-    Path("/.cshell-initialized").touch()
+    Path("/.ambourne-initialized").touch()
 
     print("[---] Startup finished.")
 

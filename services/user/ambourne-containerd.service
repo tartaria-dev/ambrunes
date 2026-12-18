@@ -1,10 +1,10 @@
 [Unit]
-Description=CShell for %u
+Description=Ambourne for %u
 After=graphical-session.target
 RequiresMountsFor=%t/containers
 RequiresMountsFor=/run/user/%U
 ConditionKernelCommandLine=!rd.live.image
-ConditionPathExists=!%h/.config/cshell/disable
+ConditionPathExists=!%h/.config/ambourne/disable
 StartLimitIntervalSec=60
 StartLimitBurst=5
 
@@ -15,7 +15,7 @@ KillSignal=SIGTERM
 KillMode=mixed
 TimeoutStartSec=300
 TimeoutStopSec=180
-Environment=PYTHONPATH=/usr/lib/cshell/daemon
+Environment=PYTHONPATH=/usr/lib/cherries/ambourne:/usr/lib/cherries
 ExecStart=/usr/bin/python3 -m containerd
 Restart=always
 RestartSec=2

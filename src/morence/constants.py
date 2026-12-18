@@ -8,8 +8,8 @@ from typing import Final
 
 ### constants
 
-AMB_IS_DISABLED: Final[bool] = (Path.home() / ".config/cshell/disable").exists()
-AMB_IS_ENVIRON: Final[bool] = Path("/.cshell-initialized").exists()
+AMB_IS_DISABLED: Final[bool] = (Path.home() / ".config/ambourne/disable").exists()
+AMB_IS_ENVIRON: Final[bool] = Path("/.ambourne-initialized").exists()
 SYS_IS_SEALED: Final[bool] = Path("/usr/share/tartaria/certs/secureboot.der").exists()
 
 CURRENT_BASEOS: Final[str] = platform.freedesktop_os_release().get("ID_LIKE", "")

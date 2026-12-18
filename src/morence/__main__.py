@@ -17,7 +17,7 @@ def help_msg() -> None:
     print(
         textwrap.dedent("""\
         usage:
-            ambrun <option> [args...]
+            morence <option> [args...]
 
         synopsis:
             a manager for your container shell and helper for switching between shells and Tartaria variants

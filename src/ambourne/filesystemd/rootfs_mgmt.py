@@ -27,7 +27,7 @@ from .rootfs_utils import dir_isactive, usr_get_subids
 operational_users: set[str] = set()
 logger = logging.getLogger("filesystemd(rootfs_mgmt)")
 
-### main mount/unmount actions for CShell root filesystems
+### main mount/unmount actions for Ambourne root filesystems
 
 
 def rootfs_mount(user: str) -> None:
@@ -36,12 +36,14 @@ def rootfs_mount(user: str) -> None:
 
     if not user:
         raise ValueError("no target user given")
-    elif (Path("/var/home") / user / ".config/cshell/disable").exists():
-        raise OperationRefusedError("target user has CShell disabled")
+    elif (Path("/var/home") / user / ".config/ambourne/disable").exists():
+        raise OperationRefusedError("target user has Ambourne disabled")
     elif user in operational_users:
-        raise OperationRefusedError("target user already has CShell rootfs mounted")
+        raise OperationRefusedError(
+            "target user already has Ambourne rootfs mounted"
+        )
 
-    logger.info("Mounting CShell rootfs for user %s...", user)
+    logger.info("Mounting Ambourne (filesystem) rootfs for user %s...", user)
 
     suid = usr_get_subids(user, Path("/etc/subuid"))
     sgid = usr_get_subids(user, Path("/etc/subgid"))
@@ -69,7 +71,7 @@ def rootfs_mount(user: str) -> None:
 
         raise
 
-    logger.info("Successfully mounted CShell rootfs for user %s.", user)
+    logger.info("Successfully mounted Ambourne (filesystem) rootfs for user %s.", user)
 
 
 def rootfs_unmount(user: str) -> None:
@@ -79,27 +81,34 @@ def rootfs_unmount(user: str) -> None:
     if not user:
         raise ValueError("no target user given")
     elif not user_dir.is_dir():
-        logger.warning("User %s does not have a CShell rootfs, skipping unmount.", user)
+        logger.warning(
+            "User %s does not have an Ambourne (filesystem) rootfs, skipping unmount.",
+            user,
+        )
         operational_users.discard(user)
         return
     elif user not in operational_users:
-        raise OperationRefusedError("target user already has CShell rootfs unmounted")
+        raise OperationRefusedError(
+            "target user already has Ambourne rootfs unmounted"
+        )
 
-    logger.info("Unmounting CShell rootfs for user %s...", user)
+    logger.info("Unmounting Ambourne (filesystem) rootfs for user %s...", user)
 
     for step in (unmount_step_recurse, unmount_step_clean):
         step(user_dir, user)
 
     operational_users.discard(user)
 
-    logger.info("Successfully unmounted CShell rootfs for user %s.", user)
+    logger.info(
+        "Successfully unmounted Ambourne (filesystem) rootfs for user %s.", user
+    )
 
 
 def rootfs_clean_all() -> None:
     active_udirs = set()
     all_udirs = list(RW_LIB_DIR.glob("*"))
 
-    logger.info("Cleaning user CShell root filesystems...")
+    logger.info("Cleaning user Ambourne (filesystem) root filesystems...")
 
     for entry in pwd.getpwall():
         if entry.pw_uid >= 1000 and entry.pw_uid != 65534:
@@ -112,11 +121,11 @@ def rootfs_clean_all() -> None:
             except Exception:
                 logger.exception("Failed to clean %s.", directory)
 
-    logger.info("Cleaned user CShell root filesystems.")
+    logger.info("Cleaned user Ambourne (filesystem) root filesystems.")
 
 
 def rootfs_unmount_all() -> None:
-    logger.info("Unmounting user CShell root filesystems...")
+    logger.info("Unmounting user Ambourne (filesystem) root filesystems...")
 
     for user in list(operational_users):
         try:
@@ -124,4 +133,4 @@ def rootfs_unmount_all() -> None:
         except Exception:
             logger.exception("Unmount operation failed for %s.", user)
 
-    logger.info("Unmounted user CShell root filesystems.")
+    logger.info("Unmounted user Ambourne (filesystem) root filesystems.")

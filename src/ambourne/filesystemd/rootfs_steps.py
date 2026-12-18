@@ -22,7 +22,7 @@ from .rootfs_utils import dir_isactive, get_runtime_dir, mount_overlay
 logger = logging.getLogger("filesystemd(rootfs_steps)")
 runtime_dir: Final = get_runtime_dir()
 
-### mount steps for CShell filesystems
+### mount steps for Ambourne filesystems
 
 
 def mount_step_base(user_dir: Path, suid_start: int, sgid_start: int, *_: int) -> None:
@@ -81,7 +81,7 @@ def mount_step_overlay(
         )
 
 
-### unmount steps for CShell filesystems
+### unmount steps for Ambourne filesystems
 
 
 def unmount_step_recurse(user_dir: Path, *_: str) -> None:

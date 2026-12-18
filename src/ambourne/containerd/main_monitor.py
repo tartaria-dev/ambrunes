@@ -18,11 +18,11 @@ logger = logging.getLogger("containerd(main_monitor)")
 
 
 def container_supervisor() -> None:
-    logger.info("CShell supervisor established.")
+    logger.info("Ambourne (container) supervisor established.")
 
     while not shutdown.is_set():
         proc = subprocess.Popen(
-            ["podman", "wait", f"cshell-{user_hash}"],
+            ["podman", "wait", f"ambourne-{user_hash}"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -53,13 +53,15 @@ def container_supervisor() -> None:
                     "inspect",
                     "--format",
                     "{{.State.ExitCode}}",
-                    f"cshell-{user_hash}",
+                    f"ambourne-{user_hash}",
                 ],
                 check=False,
             ).stdout.strip()
             or "unknown"
         )
 
-        logger.info("CShell exited with code %s, restarting.", return_code)
+        logger.info(
+            "Ambourne (container) exited with code %s, restarting.", return_code
+        )
 
         container_cmd(user_hash)

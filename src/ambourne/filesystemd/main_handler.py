@@ -20,7 +20,7 @@ from .rootfs_mgmt import (
 
 logger = logging.getLogger("filesystemd(main_handler)")
 
-### main request handler for CShell filesystem handling
+### main request handler for Ambourne filesystem handling
 
 
 class RequestHandler(socketserver.StreamRequestHandler):
@@ -45,7 +45,9 @@ class RequestHandler(socketserver.StreamRequestHandler):
                 reply = "unknown_cmd"
             else:
                 logger.info(
-                    "Received request to %s CShell rootfs for %s.", action, user
+                    "Received request to %s Ambourne (filesystem) rootfs for %s.",
+                    action,
+                    user,
                 )
 
                 try:

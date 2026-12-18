@@ -8,14 +8,11 @@ RUN --mount=type=tmpfs,dst=/tmp \
 
 FROM scratch AS final
 
-# copy over cshell stuffs
-COPY src /system_files/usr/lib/cshell
+# copy over ambourne stuffs
+COPY src /system_files/usr/lib/cherries
 
 # copy over staticfs dsks
-COPY --from=base /*.dsk /system_files/usr/lib/cshell/staticfs/
+COPY --from=base /*.dsk /system_files/usr/lib/cherries/staticfs/
 
 # copy over services
 COPY services /system_files/usr/lib/systemd
-
-# copy over shell handoff
-COPY scripts/cshell.sh /system_files/etc/profile.d/
