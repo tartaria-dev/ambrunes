@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec env PYTHONPATH=/usr/lib/ambrunes python3 -m ambrun "$@"

@@ -38,8 +38,6 @@ build_install_pkgs() {
 }
 
 build_static_dsk() {
-    mkdir -p /usr/lib/cherries/staticfs
-
     sed -i 's/^#DisableSandbox/DisableSandbox/' /etc/pacman.conf # sandbox no worky in rootless container
 
     rm -rf /var/lib/pacman /var/cache/pacman /var/log/pacman.log # not needed, pacman stuff lives in /usr in Tartaria

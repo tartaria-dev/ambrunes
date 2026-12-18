@@ -17,7 +17,7 @@ from .constants import AMB_IS_DISABLED, CMD_SPAWN
 def cmd_restart_ctr() -> None:
     if AMB_IS_DISABLED:
         print("[!!!] Cannot restart your Ambourne if it is disabled.")
-        print("[!!!] Enable it with 'morence enable-ctr'.")
+        print("[!!!] Enable it with 'ambrun enable-ctr'.")
         sys.exit(1)
 
     print(
@@ -86,7 +86,7 @@ def cmd_disable_ctr() -> None:
     print(
         textwrap.dedent("""\
         [-i-] Ambourne has been disabled, log out and back in to apply changes.
-        [-i-] If you change your mind and want to enable it, run 'morence enable-ctr'.
+        [-i-] If you change your mind and want to enable it, run 'ambrun enable-ctr'.
         [-i-] You'll then need to log out then back in again.
         """)
     )
@@ -120,7 +120,7 @@ def cmd_enable_ctr() -> None:
     print(
         textwrap.dedent("""\
         [-i-] Ambourne has been enabled, log out and back in to apply changes.
-        [-i-] If you change your mind and want to enable it, run 'morence enable-ctr'.
+        [-i-] If you change your mind and want to enable it, run 'ambrun enable-ctr'.
         [-i-] You'll then need to log out then back in again.
         """)
     )

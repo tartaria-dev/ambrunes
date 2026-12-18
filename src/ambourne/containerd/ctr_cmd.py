@@ -76,7 +76,7 @@ def container_cmd(user_hash: str) -> None:
             "--volume",
             "/usr/bin/distrobox-init:/usr/bin/entrypoint:ro",
             "--volume",
-            "/usr/lib/cherries/utils/host-spawn:/usr/local/bin/host-spawn:ro",
+            "/usr/lib/ambrunes/utils/host-spawn:/usr/local/bin/host-spawn:ro",
             "--volume",
             f"{urun}:{urun}:rslave",
             "--volume",
@@ -129,7 +129,7 @@ def container_cmd(user_hash: str) -> None:
             "--additional-packages",
             "",
             "--",
-            "/usr/lib/cherries/utils/ignition",
+            "/usr/lib/ambrunes/utils/ignition",
         ]
     )
 

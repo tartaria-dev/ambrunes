@@ -16,7 +16,7 @@ RuntimeDirectory=ambourne-filesystemd
 RuntimeDirectoryMode=0755
 StateDirectory=ambourne
 StateDirectoryMode=0711
-Environment=PYTHONPATH=/usr/lib/cherries/ambourne:/usr/lib/cherries
+Environment=PYTHONPATH=/usr/lib/ambrunes/ambourne:/usr/lib/ambrunes
 ExecStart=/usr/bin/python3 -m filesystemd
 Restart=on-failure
 RestartSec=2

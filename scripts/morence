@@ -1,2 +1,0 @@
-#!/usr/bin/env bash
-exec env PYTHONPATH=/usr/lib/cherries python3 -m morence "$@"

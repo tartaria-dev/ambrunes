@@ -58,7 +58,7 @@ def mount_step_overlay(
 
     for directory in ("etc", "var"):
         mount_overlay(
-            runtime_dir / "staticfs" / directory,
+            runtime_dir / "seeds" / directory,
             user_dir / "overlayfs" / directory / "upper",
             user_dir / "overlayfs" / directory / "work",
             user_dir / "rootfs" / directory,

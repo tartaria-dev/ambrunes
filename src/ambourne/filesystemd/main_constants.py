@@ -8,7 +8,7 @@ from typing import Final
 ### shared constants (RO)
 
 RW_LIB_DIR: Final = Path("/var/lib/ambourne")
-RO_LIB_DIR: Final = Path("/usr/lib/cherries")
+RO_LIB_DIR: Final = Path("/usr/lib/ambrunes")
 
 ### shared tuples (RO)
 
@@ -16,7 +16,7 @@ merged_dirs: Final = ("etc", "var", "srv", "opt", "usr")
 placeholder_dirs: Final = ("home", "root", "tmp", "run", "sys", "dev", "proc")
 symlinked_dirs: Final = ("bin", "sbin", "lib", "lib64")
 
-sfsdir_struct: Final = tuple(f"staticfs/{directory}" for directory in ("etc", "var"))
+sfsdir_struct: Final = tuple(f"seeds/{directory}" for directory in ("etc", "var"))
 
 rfsdir_struct: Final = tuple(
     f"rootfs/{directory}"
