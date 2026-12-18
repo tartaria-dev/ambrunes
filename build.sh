@@ -47,6 +47,8 @@ build_seed_dsks() {
 }
 
 build_get_bins() {
+    mkdir -p /usr/libexec/
+    
     wget -q https://github.com/1player/host-spawn/releases/download/v1.6.2/host-spawn-x86_64 -O /usr/libexec/host-spawn
     chmod +x /usr/libexec/utils/host-spawn
 }
