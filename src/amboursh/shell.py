@@ -17,9 +17,8 @@ from .errmsg import errmsg_entry
 ### shell logic
 
 
-def host_shell(*args: str, bypass: bool = False) -> NoReturn:
-    env = {**os.environ, "AMB_BYPASS": "1"} if bypass else dict(os.environ)
-    os.execve("/usr/bin/bash", ["bash", *args], env)
+def fallback_shell() -> NoReturn:
+    os.execvpe("bash", ["bash", "-l"], {**os.environ, "AMB_BYPASS": "1"})
 
 
 def main_shell() -> None:
@@ -46,4 +45,4 @@ def main_shell() -> None:
                 try_counter = try_counter + 1
 
     errmsg_entry()
-    host_shell("-l", bypass=True)
+    fallback_shell()

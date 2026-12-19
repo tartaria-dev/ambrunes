@@ -85,6 +85,17 @@ def mount_step_overlay(
             sgid_range=sgid_range,
         )
 
+    mount_overlay(
+        Path("/sysusr"),
+        user_dir / "overlayfs/usr/upper",
+        user_dir / "overlayfs/usr/work",
+        user_dir / "rootfs/usr",
+        suid_start=suid_start,
+        suid_range=suid_range,
+        sgid_start=sgid_start,
+        sgid_range=sgid_range,
+    )
+
 
 ### unmount steps for Ambourne filesystems
 

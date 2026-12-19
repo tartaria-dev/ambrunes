@@ -2,12 +2,12 @@
 
 ### imports
 
-import subprocess
 import sys
 import textwrap
 import time
 from typing import Final
 
+from shared.classes import CommandError
 from shared.utils import run
 
 from .constants import (
@@ -121,7 +121,7 @@ def cmd_switcher(final_variant: str) -> None:
                 f"ghcr.io/tartaria-dev/tartaria:{final_variant}",
             ]
         )
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Variant switch failed: {err}")
         sys.exit(1)
 

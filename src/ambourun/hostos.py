@@ -2,10 +2,10 @@
 
 ### imports
 
-import subprocess
 import sys
 import textwrap
 
+from shared.classes import CommandError
 from shared.utils import run
 
 from .constants import AMB_IS_DISABLED, AMB_IS_ENVIRON, CMD_SPAWN
@@ -51,7 +51,7 @@ def cmd_sys_devmode() -> None:
 
     try:
         run([*CMD_SPAWN, "pkexec", "bootc", "usr-overlay"])
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to mount overlay over /usr: {err}")
         sys.exit(1)
 
@@ -61,13 +61,13 @@ def cmd_sys_devmode() -> None:
     if not AMB_IS_DISABLED:
         try:
             run([*CMD_SPAWN, "systemctl", "--user", "stop", "ambourne-containerd"])
-        except (subprocess.SubprocessError, OSError) as err:
+        except (CommandError, OSError) as err:
             print(f"[!!!] Failed to stop user Ambourne service: {err}")
             sys.exit(1)
 
     try:
         run([*CMD_SPAWN, "pkexec", "systemctl", "stop", "ambourne-filesystemd"])
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to stop system Ambourne service: {err}")
         sys.exit(1)
 

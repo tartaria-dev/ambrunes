@@ -15,6 +15,9 @@ COPY src /system_files/usr/lib/ambrunes
 COPY --from=base /*.dsk /system_files/usr/lib/ambrunes/seeds/
 COPY --from=base /usr/libexec/host-spawn /system_files/usr/libexec/
 
-# copy over systemd services and launchers
+# copy over scripts
+COPY scripts/ambour* /system_files/usr/bin/
+COPY scripts/amb-handoff.sh /system_files/etc/profile.d/
+
+# copy over systemd services
 COPY services /system_files/usr/lib/systemd
-COPY scripts /system_files/usr/bin

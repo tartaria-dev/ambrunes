@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 from typing import NoReturn
 
+from shared.classes import CommandError
 from shared.utils import run
 
 from .constants import AMB_IS_ENVIRON, CMD_SPAWN, CURRENT_SHELL, TARGET_SHELL
@@ -35,7 +36,7 @@ def cmd_switch_shell() -> None:
 
     try:
         run([*CMD_SPAWN, "systemctl", "--user", "stop", "desktop-shell"])
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to stop desktop shell: {err}")
         run([*CMD_SPAWN, "systemctl", "--user", "start", "desktop-shell"], check=False)
         sys.exit(1)
@@ -46,7 +47,7 @@ def cmd_switch_shell() -> None:
     try:
         run([*CMD_SPAWN, "sudo", "ambourun", "--shell-switcher-internal", TARGET_SHELL])
         run([*CMD_SPAWN, "systemctl", "--user", "daemon-reload"])
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to switch desktop shell: {err}")
         rollback()
 
@@ -77,7 +78,7 @@ def cmd_switch_shell() -> None:
     try:
         run([*CMD_SPAWN, "systemctl", "--user", "start", "desktop-shell"])
         time.sleep(3)
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to start desktop shell: {err}")
         rollback()
 
@@ -134,7 +135,7 @@ def cmd_switcher(args: list[str]) -> None:
             ]
         )
         run(["systemd-sysext", "refresh"])
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to re-link sysexts: {err}")
         if errexit:
             sys.exit(1)
@@ -142,21 +143,21 @@ def cmd_switcher(args: list[str]) -> None:
     try:
         run("systemd-sysusers")
         run(["systemd-tmpfiles", "--create"])
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to refresh system state: {err}")
         if errexit:
             sys.exit(1)
 
     try:
         run(["systemctl", "daemon-reload"])
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to reload system daemon: {err}")
         if errexit:
             sys.exit(1)
 
     try:
         run("/usr/lib/dshellext/utils/gconf-sync")
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to sync greeter configs: {err}")
         if errexit:
             sys.exit(1)

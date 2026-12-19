@@ -1,7 +1,9 @@
 [Unit]
 Description=Ambourne Filesystem Management
-RequiresMountsFor=/var
+RequiresMountsFor=/sysusr /var
 Before=systemd-user-sessions.service
+Requires=sysusr.mount
+After=sysusr.mount
 ConditionKernelCommandLine=!rd.live.image
 StartLimitIntervalSec=60
 StartLimitBurst=5

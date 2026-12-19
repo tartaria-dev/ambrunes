@@ -2,11 +2,11 @@
 
 ### imports
 
-import subprocess
 import sys
 import textwrap
 from pathlib import Path
 
+from shared.classes import CommandError
 from shared.utils import run
 
 from .constants import AMB_IS_DISABLED, CMD_SPAWN
@@ -52,7 +52,7 @@ def cmd_restart_ctr() -> None:
                 "ambourne-containerd",
             ]
         )
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to restart: {err}")
         sys.exit(1)
 
@@ -113,7 +113,7 @@ def cmd_enable_ctr() -> None:
 
     try:
         run(["rm", "-f", Path.home() / ".config/ambourne/disable"])
-    except (subprocess.SubprocessError, OSError) as err:
+    except (CommandError, OSError) as err:
         print(f"[!!!] Failed to remove marker file: {err}")
         sys.exit(1)
 
