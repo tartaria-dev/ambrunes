@@ -156,7 +156,7 @@ def cmd_switcher(args: list[str]) -> None:
             sys.exit(1)
 
     try:
-        run("/usr/lib/dshellext/utils/gconf-sync")
+        run("/usr/lib/dshellext/utils/sync-greeter-configs")
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to sync greeter configs: {err}")
         if errexit:
