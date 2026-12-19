@@ -1,4 +1,4 @@
-name: Package Tartaria Ambourne (Unstable)
+name: Package Ambrunes (Unstable)
 on:
   pull_request:
     branches:
@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
 
 env:
-  IMAGE_NAME: "ambourne"
+  IMAGE_NAME: "ambrunes"
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"
   DEFAULT_TAG: "unstable"
 
@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   build_push:
-    name: Build and push image
+    name: Package Ambrunes
     permissions:
       contents: read
       packages: write
@@ -44,10 +44,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
 
-      - name: Build image
+      - name: Package Ambrunes
         run: podman build -t "${IMAGE_NAME}:${DEFAULT_TAG}" -f ./Containerfile .
 
-      - name: Login to GitHub Container Registry
+      - name: Login to GHCR
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/unstable'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -75,7 +75,7 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/unstable'
 
-      - name: Sign Image
+      - name: Sign Package
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/unstable'
         env:
           REMOTE_IMAGE_DIGEST: ${{ steps.push.outputs.remote_image_digest }}

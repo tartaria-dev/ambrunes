@@ -1,4 +1,4 @@
-name: Package Tartaria Ambourne (Stable)
+name: Package Ambrunes (Stable)
 on:
   workflow_dispatch:
   push:
@@ -8,7 +8,7 @@ on:
     - cron: '0 10 * * *'
 
 env:
-  IMAGE_NAME: "ambourne"
+  IMAGE_NAME: "ambrunes"
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"
   DEFAULT_TAG: "stable"
 
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build_push:
-    name: Build and push image
+    name: Package Ambrunes
     permissions:
       contents: read
       packages: write
@@ -29,10 +29,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
 
-      - name: Build image
+      - name: Package Ambrunes
         run: podman build -t "${IMAGE_NAME}:${DEFAULT_TAG}" -f ./Containerfile .
 
-      - name: Login to GitHub Container Registry
+      - name: Login to GHCR
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LOGIN_USER: ${{ github.actor }}
@@ -57,7 +57,7 @@ jobs:
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
-      - name: Sign Image
+      - name: Sign Package
         env:
           REMOTE_IMAGE_DIGEST: ${{ steps.push.outputs.remote_image_digest }}
           COSIGN_EXPERIMENTAL: false
