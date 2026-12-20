@@ -42,8 +42,8 @@ build_seed_dsks() {
 
     rm -rf /var/lib/pacman /var/cache/pacman /var/log/pacman.log # not needed, pacman stuff lives in /usr in Tartaria
     
-    mkfs.erofs -zzstd,19 -C 65536 -E all-fragments,dedupe,fragdedupe=inode -L etc /etc.dsk /etc >/dev/null
-    mkfs.erofs -zzstd,19 -C 65536 -E all-fragments,dedupe,fragdedupe=inode -L var /var.dsk /var >/dev/null
+    mkfs.erofs -zzstd,19 -C65536 -Eall-fragments,dedupe,fragdedupe=inode -T0 -Uclear -L etc /etc.dsk /etc >/dev/null
+    mkfs.erofs -zzstd,19 -C65536 -Eall-fragments,dedupe,fragdedupe=inode -T0 -Uclear -L var /var.dsk /var >/dev/null
 }
 
 build_get_bins() {
