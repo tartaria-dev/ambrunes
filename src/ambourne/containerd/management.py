@@ -39,8 +39,7 @@ def container_start() -> None:
 
     logger.info("(1/2) Mounting rootfs.")
 
-    reply = filesystemd_call("mount")
-    if reply != "mounted":
+    if (reply := filesystemd_call("mount")) != "mounted":
         raise RuntimeError(f"received response {reply!r} from fs daemon")
 
     check_shutdown_state()
@@ -64,8 +63,7 @@ def container_stop() -> None:
     finally:
         logger.info("(2/2) Unmounting rootfs.")
 
-        reply = filesystemd_call("unmount")
-        if reply != "unmounted":
+        if (reply := filesystemd_call("unmount")) != "unmounted":
             raise RuntimeError(f"received response {reply!r} from fs daemon")
 
-    logger.info("Successfully stopped Ambourne (container) for %s.", user)
+        logger.info("Successfully stopped Ambourne (container) for %s.", user)

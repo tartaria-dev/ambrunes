@@ -59,8 +59,6 @@ def cmdprep() -> None:
         "podman",
         "flatpak",
         "niri",
-        "noctalia",
-        "dms",
         "systemctl",
         "journalctl",
     ):
@@ -78,7 +76,7 @@ def cmdprep() -> None:
     Path("/usr/bin/bootc").write_text(
         textwrap.dedent("""\
     #!/bin/bash
-    /usr/local/bin/host-spawn pkexec /usr/bin/bootc "$@"
+    /usr/local/bin/host-spawn /usr/bin/bootc "$@"
     """)
     )
 

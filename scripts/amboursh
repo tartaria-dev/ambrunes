@@ -1,2 +1,4 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+
 exec env PYTHONPATH=/usr/lib/ambrunes python3 -m amboursh "$@"

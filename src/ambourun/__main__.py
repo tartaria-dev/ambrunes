@@ -5,8 +5,8 @@
 import sys
 import textwrap
 
-from .ambourne import cmd_disable_ctr, cmd_enable_ctr, cmd_restart_ctr
-from .hostos import cmd_sys_devmode, cmd_sys_exec
+from .ambourne import cmd_ctr_toggle, cmd_restart_ctr
+from .hostos import cmd_dev_toggle, cmd_sys_exec
 from .shswitch import cmd_switch_shell, cmd_switcher
 from .vrswitch import cmd_switch_variant
 
@@ -25,10 +25,11 @@ def help_msg() -> None:
         options:
             -h|--help|help              show this help message
             sys-exec [command(s)...]    execute [command(s)...] on the host (only works inside a container shell)
-            sys-devmode                 enable developer mode for this boot (overlays /usr and stops all container shells)
+            restart-ctr                 restart your container shell (warning: terminates all active processes in the container)
             switch-variant              helper for switching between Tartaria variants
             switch-shell                helper for switching between the Noctalia and Dux shells
-            restart-ctr                 restart your container shell (warning: terminates all active processes in the container)
+            enable-dev                  enable system developer mode (makes /usr writeable, changes are ephemeral)
+            disable-dev                 disable system developer mode (if it was previously enabled)
             enable-ctr                  enable your container shell (if it was previously disabled)
             disable-ctr                 disable your container shell if not already disabled (return to a normal bash shell)
         """)
@@ -53,18 +54,20 @@ def main(argv: list[str] | None = None) -> None:
             help_msg()
         case "sys-exec":
             cmd_sys_exec(args)
-        case "sys-devmode":
-            cmd_sys_devmode()
+        case "restart-ctr":
+            cmd_restart_ctr()
         case "switch-variant":
             cmd_switch_variant()
         case "switch-shell":
             cmd_switch_shell()
-        case "restart-ctr":
-            cmd_restart_ctr()
+        case "enable-dev":
+            cmd_dev_toggle("enable")
+        case "disable-dev":
+            cmd_dev_toggle("disable")
         case "enable-ctr":
-            cmd_enable_ctr()
+            cmd_ctr_toggle("enable")
         case "disable-ctr":
-            cmd_disable_ctr()
+            cmd_ctr_toggle("disable")
         case "--shell-switcher-internal":
             cmd_switcher(
                 args

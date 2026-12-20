@@ -115,7 +115,7 @@ def cmd_switcher(final_variant: str) -> None:
         run(
             [
                 *CMD_SPAWN,
-                "pkexec",
+                "sudo",
                 "bootc",
                 "switch",
                 f"ghcr.io/tartaria-dev/tartaria:{final_variant}",

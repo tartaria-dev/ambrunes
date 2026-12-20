@@ -4,11 +4,12 @@
 
 import sys
 import textwrap
+from pathlib import Path
 
 from shared.classes import CommandError
 from shared.utils import run
 
-from .constants import AMB_IS_DISABLED, AMB_IS_ENVIRON, CMD_SPAWN
+from .constants import AMB_IS_ENVIRON, CMD_SPAWN
 
 ### host command execution logic
 
@@ -31,11 +32,30 @@ def cmd_sys_exec(args: list[str]) -> None:
 ### devmode logic
 
 
-def cmd_sys_devmode() -> None:
+def cmd_dev_toggle(toggle: str) -> None:
+    exit_code = 0
+
+    match toggle:
+        case "enable":
+            if Path("/run/.developer-mode-active").exists():
+                print("[!!!] Developer mode is already enabled.")
+                sys.exit(1)
+
+            merge_flag = "--mutable=ephemeral"
+        case "disable":
+            if not Path("/run/.developer-mode-active").exists():
+                print("[!!!] Developer mode is already disabled.")
+                sys.exit(1)
+
+            merge_flag = ""
+        case _ as opt:
+            print(f"[!!!] Unknown option {opt}.")
+            sys.exit(1)
+    
     print(
         textwrap.dedent("""\
         [-i-] Enabling developer mode for this boot.
-        [-i-] A writable overlay will be mounted over /usr and Ambourne services will be stopped.
+        [-i-] A writable overlay will be mounted over /usr, and your desktop shell will be restarted to prevent issues.
         [-i-] Press Enter to proceed, or CTRL+C to abort.
         """)
     )
@@ -46,34 +66,38 @@ def cmd_sys_devmode() -> None:
         print("[-i-] Aborting.")
         sys.exit(0)
 
-    print("[1/2] Mounting overlay over /usr.")
+    print("[1/3] Stopping desktop shell.")
+
+    try:
+        run([*CMD_SPAWN, "systemctl", "--user", "stop", "desktop-shell"])
+    except (CommandError, OSError) as err:
+        print(f"[!!!] Failed to stop desktop shell: {err}")
+        sys.exit(1)
+
+    print("\n[2/3] Making /usr ephemeral.")
     print("[-i-] Please authenticate when prompted.")
 
     try:
-        run([*CMD_SPAWN, "pkexec", "bootc", "usr-overlay"])
+        run([*CMD_SPAWN, "sudo", "systemd-sysext", "unmerge"])
+        run([*CMD_SPAWN, "sudo", "systemd-sysext", "merge", merge_flag])
     except (CommandError, OSError) as err:
-        print(f"[!!!] Failed to mount overlay over /usr: {err}")
-        sys.exit(1)
-
-    print("\n[2/2] Stopping Ambourne services.")
-    print("[-i-] Please authenticate when prompted.")
-
-    if not AMB_IS_DISABLED:
+        print(f"[!!!] Failed to make /usr ephemeral: {err}")
         try:
-            run([*CMD_SPAWN, "systemctl", "--user", "stop", "ambourne-containerd"])
-        except (CommandError, OSError) as err:
-            print(f"[!!!] Failed to stop user Ambourne service: {err}")
-            sys.exit(1)
+            run([*CMD_SPAWN, "sudo", "systemd-sysext", "merge"])
+        except (CommandError, OSError) as err2:
+            print(f"[!!!] Failed to restore sysexts: {err2}")
+            print("[!!!] Please run `sudo systemd-sysext merge` manually.")
+        exit_code = 1
+
+    print("\n[3/3] Starting desktop shell.")
 
     try:
-        run([*CMD_SPAWN, "pkexec", "systemctl", "stop", "ambourne-filesystemd"])
+        run([*CMD_SPAWN, "systemctl", "--user", "start", "desktop-shell"])
     except (CommandError, OSError) as err:
-        print(f"[!!!] Failed to stop system Ambourne service: {err}")
+        print(f"[!!!] Failed to start desktop shell: {err}")
         sys.exit(1)
 
-    print(
-        textwrap.dedent("""\
-        \n[-i-] Developer mode enabled.
-        [-i-] To exit developer mode, reboot or shut down.
-        """)
-    )
+    if exit_code == 0:
+        print(f"\n[-i-] Developer mode successfully {toggle}d.")
+
+    sys.exit(exit_code)
