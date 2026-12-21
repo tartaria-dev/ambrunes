@@ -98,7 +98,7 @@ def container_cmd(user_hash: str) -> None:
             "--volume",
             "/etc/dshellext_state:/etc/dshellext_state:ro",
             "--volume",
-            "/usr/lib/ambrunes/ambourne/ignition.py:/usr/bin/ignition",
+            "/usr/lib/ambrunes/ambourne/containerd/ignition.py:/usr/bin/ignition",
             "--volume",
             "/dev/null:/run/.distrobox.rootless:ro",
             "--volume",
