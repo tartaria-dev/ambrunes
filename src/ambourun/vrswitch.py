@@ -121,6 +121,7 @@ def cmd_switcher(final_variant: str) -> None:
                 f"ghcr.io/tartaria-dev/tartaria:{final_variant}",
             ],
             capture=False,
+            timeout=None
         )
     except (CommandError, OSError) as err:
         print(f"[!!!] Variant switch failed: {err}")

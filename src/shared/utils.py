@@ -41,7 +41,7 @@ def usr_calchash(user: str) -> str:
 def run(
     args: Sequence[str | Path],
     *,
-    timeout: float = 60,
+    timeout: float | None = 60,
     check: bool = True,
     capture: bool = True,
     input: str | None = None,
