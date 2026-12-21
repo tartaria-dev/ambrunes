@@ -31,7 +31,7 @@ def main_shell() -> None:
 
     while try_counter < 10:
         try:
-            run(["distrobox-enter", f"ambourne-{user_hash}", "--", "/bin/fish", "-l"])
+            run(["distrobox-enter", f"ambourne-{user_hash}", "--", "/bin/fish", "-l"], capture=False)
             sys.exit(0)
         except (CommandError, OSError):
             if (Path.home() / ".cache/ambourne-restart").exists():
