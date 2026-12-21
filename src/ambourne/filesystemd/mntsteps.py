@@ -73,7 +73,7 @@ def mount_step_overlay(
             sgid_range=sgid_range,
         )
 
-    for directory in ("srv", "opt", "usr"):
+    for directory in ("srv", "opt"):
         mount_overlay(
             Path(f"/{directory}"),
             user_dir / "overlayfs" / directory / "upper",

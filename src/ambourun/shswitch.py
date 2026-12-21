@@ -149,7 +149,7 @@ def cmd_switcher(args: list[str]) -> None:
 
     try:
         run("systemd-sysusers")
-        run(["systemd-tmpfiles", "--create"])
+        run(["systemd-tmpfiles", "--create", "--prefix=/var"])
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to refresh system state: {err}")
         if errexit:
