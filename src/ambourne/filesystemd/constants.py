@@ -12,7 +12,7 @@ RO_LIB_DIR: Final = Path("/usr/lib/ambrunes")
 
 ### shared tuples (RO)
 
-merged_dirs: Final = ("etc", "var", "srv", "opt", "usr")
+merged_dirs: Final = ("etc", "var", "srv", "opt")
 placeholder_dirs: Final = ("home", "root", "tmp", "run", "sys", "dev", "proc")
 symlinked_dirs: Final = ("bin", "sbin", "lib", "lib64")
 

@@ -26,8 +26,8 @@ def cmd_switch_variant() -> None:
         run("clear", check=False)
 
         print(
-            textwrap.dedent(f"""\
-                \n[---] Choose a channel by number. If you don't want to change channels, select the current one.
+            textwrap.dedent(f"""
+                [---] Choose a channel by number. If you don't want to change channels, select the current one.
                 [---] Current channel: {CURRENT_VARIANT[0]}
 
                 [-1-] Stable
@@ -52,8 +52,8 @@ def cmd_switch_variant() -> None:
         run("clear", check=False)
 
         print(
-            textwrap.dedent(f"""\
-                \n[---] Choose a base OS by number. If you don't want to change base OS'es, select the current one.
+            textwrap.dedent(f"""
+                [---] Choose a base OS by number. If you don't want to change base OS'es, select the current one.
                 [---] Current base OS: {CURRENT_BASEOS}
 
                 [-1-] Arch
@@ -97,7 +97,7 @@ def cmd_switcher(final_variant: str) -> None:
         sys.exit(1)
 
     print(
-        textwrap.dedent(f"""\
+        textwrap.dedent(f"""
             [-i-] Switching variants from {"-".join(CURRENT_VARIANT)} to {final_variant}.
             [-i-] Press Enter to proceed, or CTRL+C to abort.
             """)
@@ -119,15 +119,16 @@ def cmd_switcher(final_variant: str) -> None:
                 "bootc",
                 "switch",
                 f"ghcr.io/tartaria-dev/tartaria:{final_variant}",
-            ]
+            ],
+            capture=False,
         )
     except (CommandError, OSError) as err:
         print(f"[!!!] Variant switch failed: {err}")
         sys.exit(1)
 
     print(
-        textwrap.dedent("""\
-            \n[-i-] Variant switch completed successfully.
+        textwrap.dedent("""
+            [-i-] Variant switch completed successfully.
             [-i-] Reboot now? (y/n)
             """)
     )

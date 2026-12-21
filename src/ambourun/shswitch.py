@@ -20,8 +20,8 @@ from .constants import AMB_IS_ENVIRON, CMD_SPAWN, CURRENT_SHELL, TARGET_SHELL
 
 def cmd_switch_shell() -> None:
     print(
-        textwrap.dedent(f"""\
-        \n[-i-] Switching shells from {CURRENT_SHELL} to {TARGET_SHELL}.
+        textwrap.dedent(f"""
+        [-i-] Switching shells from {CURRENT_SHELL} to {TARGET_SHELL}.
         [-i-] Press Enter to proceed, or CTRL+C to abort.
         """)
     )
@@ -38,14 +38,21 @@ def cmd_switch_shell() -> None:
         run([*CMD_SPAWN, "systemctl", "--user", "stop", "desktop-shell"])
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to stop desktop shell: {err}")
-        run([*CMD_SPAWN, "systemctl", "--user", "start", "desktop-shell"], check=False)
+        run(
+            [*CMD_SPAWN, "systemctl", "--user", "start", "desktop-shell"],
+            capture=False,
+            check=False,
+        )
         sys.exit(1)
 
     print("\n[2/4] Switching desktop shell.")
     print("[-i-] Please authenticate when prompted.")
 
     try:
-        run([*CMD_SPAWN, "sudo", "ambourun", "--shell-switcher-internal", TARGET_SHELL])
+        run(
+            [*CMD_SPAWN, "sudo", "ambourun", "--shell-switcher-internal", TARGET_SHELL],
+            capture=False,
+        )
         run([*CMD_SPAWN, "systemctl", "--user", "daemon-reload"])
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to switch desktop shell: {err}")
@@ -180,6 +187,7 @@ def rollback() -> NoReturn:
             CURRENT_SHELL,
             "-k",
         ],
+        capture=False,
         check=False,
     )
     for action in (

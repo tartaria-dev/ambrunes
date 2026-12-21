@@ -51,7 +51,7 @@ def cmd_dev_toggle(toggle: str) -> None:
         case _ as opt:
             print(f"[!!!] Unknown option {opt}.")
             sys.exit(1)
-    
+
     print(
         textwrap.dedent("""\
         [-i-] Enabling developer mode for this boot.
@@ -78,12 +78,12 @@ def cmd_dev_toggle(toggle: str) -> None:
     print("[-i-] Please authenticate when prompted.")
 
     try:
-        run([*CMD_SPAWN, "sudo", "systemd-sysext", "unmerge"])
-        run([*CMD_SPAWN, "sudo", "systemd-sysext", "merge", merge_flag])
+        run([*CMD_SPAWN, "sudo", "systemd-sysext", "unmerge"], capture=False)
+        run([*CMD_SPAWN, "sudo", "systemd-sysext", "merge", merge_flag], capture=False)
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to make /usr ephemeral: {err}")
         try:
-            run([*CMD_SPAWN, "sudo", "systemd-sysext", "merge"])
+            run([*CMD_SPAWN, "sudo", "systemd-sysext", "merge"], capture=False)
         except (CommandError, OSError) as err2:
             print(f"[!!!] Failed to restore sysexts: {err2}")
             print("[!!!] Please run `sudo systemd-sysext merge` manually.")
