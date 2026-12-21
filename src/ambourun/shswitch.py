@@ -150,7 +150,7 @@ def cmd_switcher(target: str, errexit: bool) -> None:
 
     try:
         run(
-            [*CMD_SPAWN, "sudo", "/usr/lib/dshellext/utils/sync-greeter-configs"],
+            [*CMD_SPAWN, "sudo", "/usr/lib/dshellext/utils/sync-greeter-configs", "--force"],
             capture=False,
         )
     except (CommandError, OSError) as err:
