@@ -7,7 +7,7 @@ import textwrap
 
 from .ambourne import cmd_ctr_toggle, cmd_restart_ctr
 from .hostos import cmd_dev_toggle, cmd_sys_exec
-from .shswitch import cmd_switch_shell, cmd_switcher
+from .shswitch import cmd_switch_shell
 from .vrswitch import cmd_switch_variant
 
 ### help message
@@ -68,10 +68,6 @@ def main(argv: list[str] | None = None) -> None:
             cmd_ctr_toggle("enable")
         case "disable-ctr":
             cmd_ctr_toggle("disable")
-        case "--shell-switcher-internal":
-            cmd_switcher(
-                args
-            )  # self privilege escalation so it doesnt have to go into a seperate utility
         case _ as seventeenthirtyeight:
             print(f"[!!!] '{seventeenthirtyeight}' is not an option.")
             help_msg()

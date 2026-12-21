@@ -2,18 +2,15 @@
 
 ### imports
 
-import os
-import subprocess
 import sys
 import textwrap
 import time
 from pathlib import Path
-from typing import NoReturn
 
 from shared.classes import CommandError
 from shared.utils import run
 
-from .constants import AMB_IS_ENVIRON, CMD_SPAWN, CURRENT_SHELL, TARGET_SHELL
+from .constants import CMD_SPAWN, CURRENT_SHELL, TARGET_SHELL
 
 ### shell switch logic
 
@@ -32,7 +29,7 @@ def cmd_switch_shell() -> None:
         print("[-i-] Aborting.")
         sys.exit(0)
 
-    print("[1/4] Stopping desktop shell.")
+    print("[1/3] Stopping desktop shell.")
 
     try:
         run([*CMD_SPAWN, "systemctl", "--user", "stop", "desktop-shell"])
@@ -45,20 +42,7 @@ def cmd_switch_shell() -> None:
         )
         sys.exit(1)
 
-    print("\n[2/4] Switching desktop shell.")
-    print("[-i-] Please authenticate when prompted.")
-
-    try:
-        run(
-            [*CMD_SPAWN, "sudo", "ambourun", "--shell-switcher-internal", TARGET_SHELL],
-            capture=False,
-        )
-        run([*CMD_SPAWN, "systemctl", "--user", "daemon-reload"])
-    except (CommandError, OSError) as err:
-        print(f"[!!!] Failed to switch desktop shell: {err}")
-        rollback()
-
-    print("\n[3/4] Applying default dotfiles.")
+    print("\n[2/3] Applying default dotfiles.")
 
     try:
         run(
@@ -74,37 +58,26 @@ def cmd_switch_shell() -> None:
                 str(Path.home() / ".config/tartaria/chezmoi/chezmoi.toml"),
             ]
         )
-    except subprocess.CalledProcessError:
+    except CommandError:
         print("[-!-] Some dotfiles failed to get applied.")
     except OSError as err:
         print(f"[-!-] Failed to apply default dotfiles: {err}")
+        run(
+            [*CMD_SPAWN, "systemctl", "--user", "start", "desktop-shell"],
+            capture=False,
+            check=False,
+        )
         sys.exit(1)
 
-    print("\n[4/4] Starting desktop shell.")
+    print("\n[3/3] Switching desktop shell.")
+    print("[-i-] Please authenticate when prompted.")
 
     try:
-        run([*CMD_SPAWN, "systemctl", "--user", "start", "desktop-shell"])
-        time.sleep(3)
+        cmd_switcher(TARGET_SHELL, True)
     except (CommandError, OSError) as err:
-        print(f"[!!!] Failed to start desktop shell: {err}")
-        rollback()
-
-    if (
-        run(
-            [
-                *CMD_SPAWN,
-                "systemctl",
-                "--user",
-                "--quiet",
-                "is-active",
-                "desktop-shell",
-            ],
-            check=False,
-        ).returncode
-        != 0
-    ):
-        print("[!!!] Desktop shell failed to start.")
-        rollback()
+        print(f"[!!!] Failed to switch desktop shell: {err}")
+        cmd_switcher(CURRENT_SHELL, False)
+        sys.exit(1)
 
     print("\n[-i-] Desktop switch completed successfully.")
     print("[-i-] Press Enter to exit.")
@@ -115,85 +88,102 @@ def cmd_switch_shell() -> None:
         pass
 
 
-def cmd_switcher(args: list[str]) -> None:
-    errexit = True
-    target = args[0]
-
-    if (
-        os.geteuid() != 0
-        or AMB_IS_ENVIRON
-        or not target
-        or target not in ("noctalia", "duxshell")
-    ):
-        sys.exit(1)
-
-    if "-k" in args:
-        errexit = False
-
+def cmd_switcher(target: str, errexit: bool) -> None:
     try:
         for sysext in ("noctalia", "duxshell"):
-            run(["rm", "-f", Path(f"/etc/extensions/{sysext}.raw")])
+            run(
+                [*CMD_SPAWN, "sudo", "rm", "-f", Path(f"/etc/extensions/{sysext}.raw")],
+                capture=False,
+            )
+
         run(
             [
+                *CMD_SPAWN,
+                "sudo",
                 "ln",
                 "-sT",
                 Path(f"/usr/lib/dshellext/sysexts/{target}.raw"),
                 Path(f"/etc/extensions/{target}.raw"),
-            ]
+            ],
+            capture=False,
         )
-        run(["systemd-sysext", "refresh"])
+        run([*CMD_SPAWN, "sudo", "systemd-sysext", "refresh"], capture=False)
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to re-link sysexts: {err}")
         if errexit:
-            sys.exit(1)
+            raise
 
     try:
-        run("systemd-sysusers")
-        run(["systemd-tmpfiles", "--create", "--prefix=/var"])
+        run([*CMD_SPAWN, "sudo", "systemd-sysusers"], capture=False)
+        run(
+            [*CMD_SPAWN, "sudo", "systemd-tmpfiles", "--create", "--prefix=/var"],
+            capture=False,
+        )
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to refresh system state: {err}")
         if errexit:
-            sys.exit(1)
+            raise
 
     try:
-        run(["systemctl", "daemon-reload"])
+        run([*CMD_SPAWN, "sudo", "systemctl", "daemon-reload"], capture=False)
+        run([*CMD_SPAWN, "systemctl", "--user", "daemon-reload"], capture=False)
     except (CommandError, OSError) as err:
-        print(f"[!!!] Failed to reload system daemon: {err}")
+        print(f"[!!!] Failed to reload systemd daemons: {err}")
         if errexit:
-            sys.exit(1)
+            raise
 
     try:
-        run("/usr/lib/dshellext/utils/sync-greeter-configs")
+        run(
+            [
+                *CMD_SPAWN,
+                "sudo",
+                "python3",
+                "-c",
+                f"open('/etc/dshellext_state','w').write({target!r})",
+            ],
+            capture=False,
+        )
+    except (CommandError, OSError) as err:
+        print(f"[!!!] Failed to update sysext state: {err}")
+        if errexit:
+            raise
+
+    try:
+        run(
+            [*CMD_SPAWN, "sudo", "/usr/lib/dshellext/utils/sync-greeter-configs"],
+            capture=False,
+        )
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to sync greeter configs: {err}")
         if errexit:
-            sys.exit(1)
+            raise
 
     try:
-        Path("/etc/dshellext_state").write_text(f"{target}")
-    except OSError as err:
-        print(f"[!!!] Failed to update sysext state: {err}")
+        for action in (["reset-failed", "desktop-shell"], ["start", "desktop-shell"]):
+            run([*CMD_SPAWN, "systemctl", "--user", *action], capture=False)
+
+        time.sleep(3)
+        if (
+            run(
+                [
+                    *CMD_SPAWN,
+                    "systemctl",
+                    "--user",
+                    "--quiet",
+                    "is-active",
+                    "desktop-shell",
+                ],
+                capture=False,
+                check=False,
+            ).returncode
+            != 0
+        ):
+            raise CommandError(
+                ["systemctl", "--user", "is-active", "desktop-shell"],
+                None,
+                "shell failed to start",
+            )
+    except (CommandError, OSError) as err:
+        print(f"[!!!] Failed to start desktop shell: {err}")
         if errexit:
-            sys.exit(1)
-
-
-def rollback() -> NoReturn:
-    run(
-        [
-            *CMD_SPAWN,
-            "sudo",
-            "ambourun",
-            "--shell-switcher-internal",
-            CURRENT_SHELL,
-            "-k",
-        ],
-        capture=False,
-        check=False,
-    )
-    for action in (
-        ["daemon-reload"],
-        ["reset-failed", "desktop-shell"],
-        ["start", "desktop-shell"],
-    ):
-        run([*CMD_SPAWN, "systemctl", "--user", *action], check=False)
-    sys.exit(1)
+            raise

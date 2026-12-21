@@ -74,31 +74,19 @@ def cmd_switch_variant() -> None:
                 print("\n[-!-] Invalid input.")
                 time.sleep(1)
 
-    final_variant: Final[str] = VALID_VARIANTS_DICT[
+    target: Final[str] = VALID_VARIANTS_DICT[
         (SYS_IS_SEALED, channel == "1", baseos == "1")
     ]
+    
+    if target == "-".join(CURRENT_VARIANT):
+        print("\n[!!!] You are already on this variant.")
+        sys.exit(1)
 
     run("clear", check=False)
 
-    cmd_switcher(final_variant)
-
-
-def cmd_switcher(final_variant: str) -> None:
-    if final_variant == "-".join(CURRENT_VARIANT):
-        print("[!!!] You are already on this variant.")
-        sys.exit(1)
-
-    target_sealed = final_variant.endswith(("burcombe", "reverchon"))
-
-    if target_sealed != SYS_IS_SEALED:
-        print("[!!!] This variant is incompatible with your system.")
-        print(f"[!!!] Current system is sealed: {SYS_IS_SEALED}")
-        print(f"[!!!] Target system is sealed: {target_sealed}")
-        sys.exit(1)
-
     print(
         textwrap.dedent(f"""
-            [-i-] Switching variants from {"-".join(CURRENT_VARIANT)} to {final_variant}.
+            [-i-] Switching variants from {"-".join(CURRENT_VARIANT)} to {target}.
             [-i-] Press Enter to proceed, or CTRL+C to abort.
             """)
     )
@@ -118,7 +106,7 @@ def cmd_switcher(final_variant: str) -> None:
                 "sudo",
                 "bootc",
                 "switch",
-                f"ghcr.io/tartaria-dev/tartaria:{final_variant}",
+                f"ghcr.io/tartaria-dev/tartaria:{target}",
             ],
             capture=False,
             timeout=None
