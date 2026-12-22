@@ -19,5 +19,5 @@ def get_containerd_state() -> str:
 
 def throbber(msg: str = "Starting...") -> None:
     for frame in "/-\\|":
-        print(f"\r[{frame}] {msg}")
+        print(f"\r[{frame}] {msg}", end="", flush=True)
         time.sleep(0.25)

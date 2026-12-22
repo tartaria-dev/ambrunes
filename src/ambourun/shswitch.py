@@ -64,7 +64,6 @@ def cmd_switch_shell() -> None:
         print(f"[-!-] Failed to apply default dotfiles: {err}")
         run(
             [*CMD_SPAWN, "systemctl", "--user", "start", "desktop-shell"],
-            capture=False,
             check=False,
         )
         sys.exit(1)

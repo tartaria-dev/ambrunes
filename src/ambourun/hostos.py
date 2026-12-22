@@ -26,7 +26,7 @@ def cmd_sys_exec(args: list[str]) -> None:
         cmd = ["env", f"SHELL_PROMPT_PREFIX={prefix}", "fish", "-l"]
         print()  # we LOVE making output look good (we LOVE casting spells)
 
-    raise SystemExit(run(["host-spawn", *cmd], check=False).returncode)
+    raise SystemExit(run(["host-spawn", *cmd], capture=False, check=False, timeout=None).returncode)
 
 
 ### devmode logic
@@ -74,14 +74,15 @@ def cmd_dev_toggle(toggle: str) -> None:
         print(f"[!!!] Failed to stop desktop shell: {err}")
         sys.exit(1)
 
-    print("\n[2/3] Making /usr ephemeral.")
+    print("\n[2/3] Remounting /usr.")
     print("[-i-] Please authenticate when prompted.")
 
     try:
         run([*CMD_SPAWN, "sudo", "systemd-sysext", "unmerge"], capture=False)
         run([*CMD_SPAWN, "sudo", "systemd-sysext", "merge", merge_flag], capture=False)
+        run([*CMD_SPAWN, "pkexec", "touch", "/run/.developer-mode-active"], capture=False)
     except (CommandError, OSError) as err:
-        print(f"[!!!] Failed to make /usr ephemeral: {err}")
+        print(f"[!!!] Failed to remount /usr: {err}")
         try:
             run([*CMD_SPAWN, "sudo", "systemd-sysext", "merge"], capture=False)
         except (CommandError, OSError) as err2:

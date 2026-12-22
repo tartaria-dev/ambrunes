@@ -39,6 +39,8 @@ def main() -> None:
                 errmsg_timeout()
                 fallback_shell()
 
+        print()
+
         if get_containerd_state() == "active":
             main_shell()
         else:
