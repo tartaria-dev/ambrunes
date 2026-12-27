@@ -27,8 +27,11 @@ def main() -> None:
     mod_cmd = ["touch"] if arg != "" else ["rm", "-f"]
 
     try:
-        run_fancy(["systemd-sysext", "unmerge"], msg="(1/2) Remounting /usr...")
-        run_fancy(["systemd-sysext", "merge", *([arg] if arg else [])], msg="(2/2) Remounting /usr...")
+        run_fancy(["systemd-sysext", "unmerge"], msg="Unmerging sysexts...")
+        run_fancy(
+            ["systemd-sysext", "merge", *([arg] if arg else [])],
+            msg="Merging sysexts...",
+        )
         run_fancy(
             [*mod_cmd, str(DEVMODE_MARKER)],
             msg="Updating developer mode state...",

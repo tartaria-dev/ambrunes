@@ -20,7 +20,7 @@ RO_LIB_DIR: Final[Path] = Path("/usr/lib/ambrunes")
 AMB_CONFIG_DIR: Final[Path] = Path(".config/ambourne")
 AMB_DISABLE_FILE: Final[Path] = AMB_CONFIG_DIR / "disable"
 AMB_RESTART_FILE: Final[Path] = Path(".cache/ambourne-restart")
-AMB_INITIALIZED_MARKER: Final[Path] = Path("/.ambourne-initialized")
+AMB_INIT_MARKER: Final[Path] = Path("/.ambourne-initialized")
 DEVMODE_MARKER: Final[Path] = Path("/run/.developer-mode-active")
 SHELL_STATE_FILE: Final[Path] = Path("/etc/dshellext_state")
 

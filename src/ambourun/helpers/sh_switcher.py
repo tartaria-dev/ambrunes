@@ -32,7 +32,7 @@ def main() -> None:
         for sysext in ("noctalia", "duxshell"):
             run_fancy(
                 ["rm", "-f", f"/etc/extensions/{sysext}.raw"],
-                msg="(1/2) Re-linking sysexts...",
+                msg=f"Removing {sysext} sysext link...",
             )
 
         run_fancy(
@@ -42,7 +42,7 @@ def main() -> None:
                 f"/usr/lib/dshellext/sysexts/{target}.raw",
                 f"/etc/extensions/{target}.raw",
             ],
-            msg="(2/2) Re-linking sysexts...",
+            msg=f"Creating {target} sysext link...",
         )
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to re-link sysexts: {err}")
@@ -62,12 +62,12 @@ def main() -> None:
 
     try:
         run_fancy(
-            ["systemctl", "daemon-reload"], msg="(1/3) Refreshing system state..."
+            ["systemctl", "daemon-reload"], msg="(1/3) Reloading system daemon..."
         )
-        run_fancy(["systemd-sysusers"], msg="(2/3) Refreshing system state...")
+        run_fancy(["systemd-sysusers"], msg="(2/3) Refreshing system users...")
         run_fancy(
             ["systemd-tmpfiles", "--create", "--prefix=/var"],
-            msg="(3/3) Refreshing system state...",
+            msg="(3/3) Refreshing system files...",
         )
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to refresh system state: {err}")

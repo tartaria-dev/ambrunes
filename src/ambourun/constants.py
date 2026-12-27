@@ -8,7 +8,7 @@ from typing import Final
 
 from shared.constants import (
     AMB_DISABLE_FILE,
-    AMB_INITIALIZED_MARKER,
+    AMB_INIT_MARKER,
     RO_LIB_DIR,
     SHELL_STATE_FILE,
 )
@@ -21,7 +21,8 @@ DESKTOP_SHELL_UNIT: Final[str] = "desktop-shell"
 ### system environment info
 
 AMB_IS_DISABLED: Final[bool] = (Path.home() / AMB_DISABLE_FILE).exists()
-AMB_IS_ENVIRON: Final[bool] = AMB_INITIALIZED_MARKER.exists()
+AMB_IS_ENVIRON: Final[bool] = AMB_INIT_MARKER.exists()
+
 SYS_IS_SEALED: Final[bool] = Path("/usr/share/tartaria/certs/secureboot.der").exists()
 
 ### current system state

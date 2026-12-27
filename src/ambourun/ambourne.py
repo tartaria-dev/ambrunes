@@ -16,6 +16,7 @@ from shared.constants import (
 from shared.utils import run_norm
 
 from .constants import AMB_IS_DISABLED, CMD_SPAWN
+from .utilities import confirmation_prompt
 
 ### Ambourne restart/disable/enable logic
 
@@ -34,11 +35,7 @@ def cmd_restart_ctr() -> None:
         """)
     )
 
-    try:
-        input()
-    except (KeyboardInterrupt, EOFError):
-        print("[-i-] Aborting.")
-        sys.exit(0)
+    confirmation_prompt()
 
     try:
         (Path.home() / AMB_RESTART_FILE.parent).mkdir(parents=True, exist_ok=True)
@@ -77,11 +74,7 @@ def cmd_ctr_toggle() -> None:
         """)
     )
 
-    try:
-        input()
-    except (KeyboardInterrupt, EOFError):
-        print("[-i-] Aborting.")
-        sys.exit(0)
+    confirmation_prompt()
 
     try:
         if target_amb_state == "OFF":

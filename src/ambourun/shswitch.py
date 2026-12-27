@@ -18,6 +18,7 @@ from .constants import (
     HELPER_DIR,
     TARGET_SHELL,
 )
+from .utilities import confirmation_prompt
 
 ### shell switch logic
 
@@ -32,12 +33,7 @@ def cmd_switch_shell() -> None:
         """)
     )
 
-    try:
-        input()
-    except (KeyboardInterrupt, EOFError):
-        print("[-i-] Aborting.")
-        sys.exit(0)
-
+    confirmation_prompt()
     print("[-i-] Please authenticate when prompted.\n")
 
     try:

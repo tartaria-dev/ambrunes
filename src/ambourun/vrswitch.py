@@ -18,6 +18,7 @@ from .constants import (
     HELPER_DIR,
     SYS_IS_SEALED,
 )
+from .utilities import confirmation_prompt
 
 ### variant switch logic
 
@@ -92,12 +93,7 @@ def cmd_switch_variant() -> None:
             """)
     )
 
-    try:
-        input()
-    except (KeyboardInterrupt, EOFError):
-        print("[-i-] Aborting.")
-        sys.exit(0)
-
+    confirmation_prompt()
     print("[-i-] Please authenticate when prompted.")
 
     try:

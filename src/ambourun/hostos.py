@@ -4,12 +4,19 @@
 
 import sys
 import textwrap
+from pathlib import Path
 
 from shared.classes import CommandError
 from shared.constants import DEVMODE_MARKER, RO_LIB_DIR
 from shared.utils import run_fancy, run_norm
 
-from .constants import AMB_IS_ENVIRON, CMD_SPAWN, DESKTOP_SHELL_UNIT, HELPER_DIR
+from .constants import (
+    AMB_IS_ENVIRON,
+    CMD_SPAWN,
+    DESKTOP_SHELL_UNIT,
+    HELPER_DIR,
+)
+from .utilities import confirmation_prompt
 
 ### host command execution logic
 
@@ -38,8 +45,12 @@ def cmd_sys_exec(args: list[str]) -> None:
 
 def cmd_dev_toggle() -> None:
     exit_code = 0
+    marker = DEVMODE_MARKER
 
-    if not (DEVMODE_MARKER if not AMB_IS_ENVIRON else "/run/host" / DEVMODE_MARKER).exists():
+    if AMB_IS_ENVIRON:
+        marker = Path("/run/host") / DEVMODE_MARKER.relative_to("/")
+
+    if not marker.exists():
         target_dev_state = "ON"
         merge_flag = "--mutable=ephemeral"
     else:
@@ -54,12 +65,7 @@ def cmd_dev_toggle() -> None:
         """)
     )
 
-    try:
-        input()
-    except (KeyboardInterrupt, EOFError):
-        print("[-i-] Aborting.")
-        sys.exit(0)
-
+    confirmation_prompt()
     print("[-i-] Please authenticate when prompted.\n")
 
     try:
