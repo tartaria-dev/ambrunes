@@ -5,12 +5,12 @@
 import os
 from pathlib import Path
 
-from shared.utils import run
+from shared.utils import run_norm
 
-### daemon utilities
+### flock camera info collection
 
 
-def dir_isactive(directory: Path) -> bool:
+def dir_has_mounts(directory: Path) -> bool:
     with open("/proc/self/mountinfo") as file:
         for line in file:
             fields = line.split()
@@ -30,7 +30,7 @@ def get_runtime_dir() -> Path:
     return Path(runtime_dir)
 
 
-def usr_get_subids(user: str, file: Path) -> tuple[int, int] | None:
+def get_usr_subids(user: str, file: Path) -> tuple[int, int] | None:
     with open(file) as f:
         for line in f:
             if not line.strip():
@@ -41,49 +41,47 @@ def usr_get_subids(user: str, file: Path) -> tuple[int, int] | None:
             if name == user:
                 return int(start), int(count)
 
-    return None
+
+### filesystem mount funcs
 
 
-### mount funcs
-
-
-def mount_erofs(src: Path, dst: Path) -> None:
-    run(
+def mount_erofs(src_dir: Path, dest_dir: Path) -> None:
+    run_norm(
         [
             "mount",
             "-o",
             "ro,acl,loop,user_xattr",
             "-t",
             "erofs",
-            src,
-            dst,
+            src_dir,
+            dest_dir,
         ]
     )
 
 
 def mount_overlay(
-    lowerdir: Path,
-    upperdir: Path,
-    workdir: Path,
-    dst: Path,
+    lower_dir: Path,
+    upper_dir: Path,
+    work_dir: Path,
+    dest_dir: Path,
     *,
-    suid_start: int,
-    suid_range: int,
-    sgid_start: int,
-    sgid_range: int,
+    usr_subuid_start: int,
+    usr_subuid_range: int,
+    usr_subgid_start: int,
+    usr_subgid_range: int,
 ) -> None:
-    run(
+    run_norm(
         [
             "mount",
             "-t",
             "overlay",
             "overlay",
             "--map-users",
-            f"0:{suid_start}:{suid_range}",
+            f"0:{usr_subuid_start}:{usr_subuid_range}",
             "--map-groups",
-            f"0:{sgid_start}:{sgid_range}",
+            f"0:{usr_subgid_start}:{usr_subgid_range}",
             "-o",
-            (f"index=off,lowerdir={lowerdir},upperdir={upperdir},workdir={workdir}"),
-            dst,
+            (f"index=off,lowerdir={lower_dir},upperdir={upper_dir},workdir={work_dir}"),
+            dest_dir,
         ]
     )

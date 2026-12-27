@@ -4,19 +4,19 @@
 
 import sys
 import textwrap
-from pathlib import Path
 
 from shared.classes import CommandError
-from shared.utils import run
+from shared.constants import DEVMODE_MARKER, RO_LIB_DIR
+from shared.utils import run_fancy, run_norm
 
-from .constants import AMB_IS_ENVIRON, CMD_SPAWN
+from .constants import AMB_IS_ENVIRON, CMD_SPAWN, DESKTOP_SHELL_UNIT, HELPER_DIR
 
 ### host command execution logic
 
 
 def cmd_sys_exec(args: list[str]) -> None:
     if not AMB_IS_ENVIRON:
-        print("[!!!] This cannot be run outside of Ambourne.")
+        print("[!!!] This cannot be run outside of your container shell.")
         sys.exit(1)
 
     if args:
@@ -26,36 +26,30 @@ def cmd_sys_exec(args: list[str]) -> None:
         cmd = ["env", f"SHELL_PROMPT_PREFIX={prefix}", "fish", "-l"]
         print()  # we LOVE making output look good (we LOVE casting spells)
 
-    raise SystemExit(run(["host-spawn", *cmd], capture=False, check=False, timeout=None).returncode)
+    sys.exit(
+        run_norm(
+            ["host-spawn", *cmd], capture=False, check=False, timeout=None
+        ).returncode
+    )
 
 
 ### devmode logic
 
 
-def cmd_dev_toggle(toggle: str) -> None:
+def cmd_dev_toggle() -> None:
     exit_code = 0
 
-    match toggle:
-        case "enable":
-            if Path("/run/.developer-mode-active").exists():
-                print("[!!!] Developer mode is already enabled.")
-                sys.exit(1)
-
-            merge_flag = "--mutable=ephemeral"
-        case "disable":
-            if not Path("/run/.developer-mode-active").exists():
-                print("[!!!] Developer mode is already disabled.")
-                sys.exit(1)
-
-            merge_flag = ""
-        case _ as opt:
-            print(f"[!!!] Unknown option {opt}.")
-            sys.exit(1)
+    if not (DEVMODE_MARKER if not AMB_IS_ENVIRON else "/run/host" / DEVMODE_MARKER).exists():
+        target_dev_state = "ON"
+        merge_flag = "--mutable=ephemeral"
+    else:
+        target_dev_state = "OFF"
+        merge_flag = ""
 
     print(
-        textwrap.dedent("""\
-        [-i-] Enabling developer mode for this boot.
-        [-i-] A writable overlay will be mounted over /usr, and your desktop shell will be restarted to prevent issues.
+        textwrap.dedent(f"""\
+        [-i-] Toggling developer mode {target_dev_state}.
+        [-i-] Your desktop shell will be temporarily stopped to prevent issues.
         [-i-] Press Enter to proceed, or CTRL+C to abort.
         """)
     )
@@ -66,39 +60,47 @@ def cmd_dev_toggle(toggle: str) -> None:
         print("[-i-] Aborting.")
         sys.exit(0)
 
-    print("[1/3] Stopping desktop shell.")
+    print("[-i-] Please authenticate when prompted.\n")
 
     try:
-        run([*CMD_SPAWN, "systemctl", "--user", "stop", "desktop-shell"])
+        run_fancy(
+            [*CMD_SPAWN, "systemctl", "--user", "stop", DESKTOP_SHELL_UNIT],
+            msg="Stopping desktop shell...",
+        )
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to stop desktop shell: {err}")
+        run_norm(
+            [*CMD_SPAWN, "systemctl", "--user", "start", DESKTOP_SHELL_UNIT],
+            check=False,
+        )
         sys.exit(1)
 
-    print("\n[2/3] Remounting /usr.")
-    print("[-i-] Please authenticate when prompted.")
-
     try:
-        run([*CMD_SPAWN, "sudo", "systemd-sysext", "unmerge"], capture=False)
-        run([*CMD_SPAWN, "sudo", "systemd-sysext", "merge", merge_flag], capture=False)
-        run([*CMD_SPAWN, "pkexec", "touch", "/run/.developer-mode-active"], capture=False)
-    except (CommandError, OSError) as err:
-        print(f"[!!!] Failed to remount /usr: {err}")
-        try:
-            run([*CMD_SPAWN, "sudo", "systemd-sysext", "merge"], capture=False)
-        except (CommandError, OSError) as err2:
-            print(f"[!!!] Failed to restore sysexts: {err2}")
-            print("[!!!] Please run `sudo systemd-sysext merge` manually.")
+        run_norm(
+            [
+                *CMD_SPAWN,
+                "sudo",
+                "env",
+                f"PYTHONPATH={RO_LIB_DIR}",
+                HELPER_DIR / "hs_sysext_remount.py",
+                merge_flag,
+            ],
+            capture=False,
+            timeout=None,
+        )
+    except (CommandError, OSError):
         exit_code = 1
 
-    print("\n[3/3] Starting desktop shell.")
-
     try:
-        run([*CMD_SPAWN, "systemctl", "--user", "start", "desktop-shell"])
+        run_fancy(
+            [*CMD_SPAWN, "systemctl", "--user", "start", DESKTOP_SHELL_UNIT],
+            msg="Starting desktop shell...",
+        )
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to start desktop shell: {err}")
-        sys.exit(1)
+        exit_code = 1
 
     if exit_code == 0:
-        print(f"\n[-i-] Developer mode successfully {toggle}d.")
+        print(f"\n[-i-] Developer mode is now {target_dev_state}.")
 
     sys.exit(exit_code)

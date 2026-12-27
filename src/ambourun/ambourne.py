@@ -7,7 +7,13 @@ import textwrap
 from pathlib import Path
 
 from shared.classes import CommandError
-from shared.utils import run
+from shared.constants import (
+    AMB_CONFIG_DIR,
+    AMB_DISABLE_FILE,
+    AMB_RESTART_FILE,
+    CONTAINERD_UNIT,
+)
+from shared.utils import run_norm
 
 from .constants import AMB_IS_DISABLED, CMD_SPAWN
 
@@ -16,13 +22,13 @@ from .constants import AMB_IS_DISABLED, CMD_SPAWN
 
 def cmd_restart_ctr() -> None:
     if AMB_IS_DISABLED:
-        print("[!!!] Cannot restart your Ambourne if it is disabled.")
-        print("[!!!] Enable it with 'ambourun enable-ctr'.")
+        print("[!!!] Cannot restart your container shell if it is disabled.")
+        print("[!!!] Enable it with 'ambourun toggle-ctr'.")
         sys.exit(1)
 
     print(
         textwrap.dedent("""\
-        [-i-] Restarting Ambourne.
+        [-i-] Restarting your container shell.
         [-i-] Any active processes will be terminated.
         [-i-] Press Enter to proceed, or CTRL+C to abort.
         """)
@@ -35,21 +41,21 @@ def cmd_restart_ctr() -> None:
         sys.exit(0)
 
     try:
-        (Path.home() / ".cache").mkdir(parents=True, exist_ok=True)
-        (Path.home() / ".cache/ambourne-restart").touch()
+        (Path.home() / AMB_RESTART_FILE.parent).mkdir(parents=True, exist_ok=True)
+        (Path.home() / AMB_RESTART_FILE).touch()
     except OSError as err:
         print(f"[!!!] Failed to create marker file: {err}")
         sys.exit(1)
 
     try:
-        run(
+        run_norm(
             [
                 *CMD_SPAWN,
                 "systemctl",
                 "--user",
                 "restart",
                 "--no-block",
-                "ambourne-containerd",
+                CONTAINERD_UNIT,
             ]
         )
     except (CommandError, OSError) as err:
@@ -57,28 +63,16 @@ def cmd_restart_ctr() -> None:
         sys.exit(1)
 
 
-def cmd_ctr_toggle(toggle: str) -> None:
-    match toggle:
-        case "enable":
-            if not AMB_IS_DISABLED:
-                print("[!!!] Ambourne is already enabled.")
-                sys.exit(1)
-
-            msg_shell = "Ambourne"
-        case "disable":
-            if AMB_IS_DISABLED:
-                print("[!!!] Ambourne is already disabled.")
-                sys.exit(1)
-
-            msg_shell = "bash"
-        case _ as opt:
-            print(f"[!!!] Unknown option {opt}.")
-            sys.exit(1)
+def cmd_ctr_toggle() -> None:
+    if not AMB_IS_DISABLED:
+        target_amb_state = "OFF"
+    else:
+        target_amb_state = "ON"
 
     print(
         textwrap.dedent(f"""\
-        [-i-] {toggle[:-1].capitalize()}ing Ambourne.
-        [-i-] This will {toggle} autostart and make {msg_shell} the default shell.
+        [-i-] Toggling your container shell {target_amb_state}.
+        [-i-] You will need to log out and back in to apply changes.
         [-i-] Press Enter to proceed, or CTRL+C to abort.
         """)
     )
@@ -90,13 +84,13 @@ def cmd_ctr_toggle(toggle: str) -> None:
         sys.exit(0)
 
     try:
-        if toggle == "enable":
-            run(["rm", "-f", Path.home() / ".config/ambourne/disable"])
+        if target_amb_state == "OFF":
+            (Path.home() / AMB_CONFIG_DIR).mkdir(parents=True, exist_ok=True)
+            (Path.home() / AMB_DISABLE_FILE).touch()
         else:
-            (Path.home() / ".config/ambourne").mkdir(parents=True, exist_ok=True)
-            (Path.home() / ".config/ambourne/disable").touch()
+            run_norm(["rm", "-f", Path.home() / AMB_DISABLE_FILE])
     except OSError as err:
         print(f"[!!!] Failed to modify marker file: {err}")
         sys.exit(1)
 
-    print(f"\n[-i-] Ambourne has been {toggle}d, log out and back in to apply changes.")
+    print(f"\n[-i-] Your container shell is now {target_amb_state}.")

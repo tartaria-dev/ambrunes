@@ -3,64 +3,49 @@
 ### imports
 
 import textwrap
+from typing import Final
 
-from shared.utils import run
+from shared.constants import CONTAINERD_UNIT
+from shared.utils import run_norm
 
 ### set escape colors
 
-NORM = "\033[0m"
-GRAY = "\033[37m"
-RED = "\033[31m"
+COLOR_NORM: Final[str] = "\033[0m"
+COLOR_GRAY: Final[str] = "\033[37m"
+COLOR_RED: Final[str] = "\033[31m"
 
-### error messages
+### error message
 
 
-def errmsg_entry() -> None:
-    run("clear", check=False)
+def err_message(type: str) -> None:
+    run_norm(["clear"], capture=False, check=False)
+
+    match type:
+        case "entry":
+            statement = (
+                "Something went wrong while trying to enter your container shell."
+            )
+        case "timeout":
+            statement = (
+                "It has taken longer than 60 seconds for your container shell to start."
+            )
+        case "service":
+            statement = (
+                "Your container shell has failed to start for an unknown reason."
+            )
+        case _:
+            raise RuntimeError("no error message type was passed")
+
     print(
         textwrap.dedent(f"""\
-        {RED}Oops,
+        {COLOR_RED}Oops,
 
-        Something went wrong while trying to enter your container shell.
-        Logs containing relevant information can be viewed with the following command:{NORM}
+        {statement}
+        Logs containing relevant information can be viewed with the following command:{COLOR_NORM}
 
-        {GRAY}journalctl --user -xeu ambourne-containerd{NORM}
+        {COLOR_GRAY}journalctl --user -xeu {CONTAINERD_UNIT}{COLOR_NORM}
 
-        {RED}Manual intervention/debugging may be required.
-        Falling back to host shell...{NORM}
-        """)
-    )
-
-
-def errmsg_timeout() -> None:
-    run("clear", check=False)
-    print(
-        textwrap.dedent(f"""\
-        {RED}Oops,
-
-        It has taken longer than 60 seconds for your container shell to start.
-        Logs containing relevant information can be viewed with the following command:{NORM}
-
-        {GRAY}journalctl --user -xeu ambourne-containerd{NORM}
-
-        {RED}Manual intervention/debugging may be required.
-        Falling back to host shell...{NORM}
-        """)
-    )
-
-
-def errmsg_servfail() -> None:
-    run("clear", check=False)
-    print(
-        textwrap.dedent(f"""\
-        {RED}Oops,
-
-        Your container shell has failed to start.
-        Logs containing relevant information can be viewed with the following command:{NORM}
-
-        {GRAY}journalctl --user -xeu ambourne-containerd{NORM}
-
-        {RED}Manual intervention/debugging may be required.
-        Falling back to host shell...{NORM}
+        {COLOR_RED}Manual intervention/debugging may be required.
+        Falling back to host shell...{COLOR_NORM}
         """)
     )

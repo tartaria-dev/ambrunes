@@ -8,14 +8,15 @@ import time
 from typing import Final
 
 from shared.classes import CommandError
-from shared.utils import run
+from shared.constants import RO_LIB_DIR, VALID_VARIANTS_DICT
+from shared.utils import run_norm
 
 from .constants import (
     CMD_SPAWN,
     CURRENT_BASEOS,
     CURRENT_VARIANT,
+    HELPER_DIR,
     SYS_IS_SEALED,
-    VALID_VARIANTS_DICT,
 )
 
 ### variant switch logic
@@ -23,7 +24,7 @@ from .constants import (
 
 def cmd_switch_variant() -> None:
     while True:
-        run("clear", check=False)
+        run_norm(["clear"], capture=False, check=False)
 
         print(
             textwrap.dedent(f"""
@@ -49,7 +50,7 @@ def cmd_switch_variant() -> None:
                 time.sleep(1)
 
     while True:
-        run("clear", check=False)
+        run_norm(["clear"], capture=False, check=False)
 
         print(
             textwrap.dedent(f"""
@@ -74,19 +75,19 @@ def cmd_switch_variant() -> None:
                 print("\n[-!-] Invalid input.")
                 time.sleep(1)
 
-    target: Final[str] = VALID_VARIANTS_DICT[
+    target_variant: Final[str] = VALID_VARIANTS_DICT[
         (SYS_IS_SEALED, channel == "1", baseos == "1")
     ]
-    
-    if target == "-".join(CURRENT_VARIANT):
+
+    if target_variant == "-".join(CURRENT_VARIANT):
         print("\n[!!!] You are already on this variant.")
         sys.exit(1)
 
-    run("clear", check=False)
+    run_norm(["clear"], capture=False, check=False)
 
     print(
         textwrap.dedent(f"""
-            [-i-] Switching variants from {"-".join(CURRENT_VARIANT)} to {target}.
+            [-i-] Switching variants from {"-".join(CURRENT_VARIANT)} to {target_variant}.
             [-i-] Press Enter to proceed, or CTRL+C to abort.
             """)
     )
@@ -100,19 +101,19 @@ def cmd_switch_variant() -> None:
     print("[-i-] Please authenticate when prompted.")
 
     try:
-        run(
+        run_norm(
             [
                 *CMD_SPAWN,
                 "sudo",
-                "bootc",
-                "switch",
-                f"ghcr.io/tartaria-dev/tartaria:{target}",
+                "env",
+                f"PYTHONPATH={RO_LIB_DIR}",
+                HELPER_DIR / "vr_switcher.py",
+                target_variant,
             ],
             capture=False,
-            timeout=None
+            timeout=None,
         )
-    except (CommandError, OSError) as err:
-        print(f"[!!!] Variant switch failed: {err}")
+    except (CommandError, OSError):
         sys.exit(1)
 
     print(
@@ -121,6 +122,7 @@ def cmd_switch_variant() -> None:
             [-i-] Reboot now? (y/n)
             """)
     )
+
     try:
         response = input("\n[-?-]: ")
     except EOFError:
@@ -128,4 +130,4 @@ def cmd_switch_variant() -> None:
         response = "67"
 
     if response.strip().lower() in ("y", "yes"):
-        run([*CMD_SPAWN, "systemctl", "reboot"], check=False)
+        run_norm([*CMD_SPAWN, "systemctl", "reboot"], check=False)

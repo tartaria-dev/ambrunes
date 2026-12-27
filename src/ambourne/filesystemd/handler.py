@@ -7,18 +7,19 @@ import pwd
 import socket
 import socketserver
 import struct
+from typing import Final
 
 from shared.classes import OperationRefusedError, ShutdownRequested
 
 from .management import (
-    operational_users,
+    OPERATIONAL_USERS,
     rootfs_mount,
     rootfs_unmount,
 )
 
 ### set local constants
 
-logger = logging.getLogger("filesystemd(main_handler)")
+LOGGER: Final[logging.Logger] = logging.getLogger("filesystemd(main_handler)")
 
 ### main request handler for Ambourne filesystem handling
 
@@ -44,7 +45,7 @@ class RequestHandler(socketserver.StreamRequestHandler):
             elif action not in ("mount", "unmount"):
                 reply = "unknown_cmd"
             else:
-                logger.info(
+                LOGGER.info(
                     "Received request to %s Ambourne (filesystem) rootfs for %s.",
                     action,
                     user,
@@ -56,19 +57,19 @@ class RequestHandler(socketserver.StreamRequestHandler):
                     else:
                         rootfs_unmount(user)
                 except (OperationRefusedError, ShutdownRequested) as err:
-                    logger.warning("Request to %s was refused: %s", action, err)
+                    LOGGER.warning("Request to %s was refused: %s", action, err)
 
-                    active = user in operational_users
+                    active = user in OPERATIONAL_USERS
 
                     if action == "mount":
                         reply = "mounted" if active else "refused"
                     else:
                         reply = "refused" if active else "unmounted"
                 except Exception:
-                    logger.exception("Failed to complete %s request.", action)
+                    LOGGER.exception("Failed to complete %s request.", action)
                     reply = "failed"
                 else:
-                    active = user in operational_users
+                    active = user in OPERATIONAL_USERS
 
                     if action == "mount":
                         reply = "mounted" if active else "failed"
@@ -77,6 +78,6 @@ class RequestHandler(socketserver.StreamRequestHandler):
 
             self.wfile.write(f"{reply}\n".encode())
         except (TimeoutError, ConnectionError):
-            logger.warning("Client timed out or hung up.", exc_info=True)
+            LOGGER.warning("Client timed out or hung up.", exc_info=True)
         except Exception:
-            logger.exception("An unexpected error occured.")
+            LOGGER.exception("An unexpected error occured.")

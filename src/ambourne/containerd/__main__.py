@@ -4,14 +4,15 @@
 
 import logging
 import os
-from typing import NoReturn
+import sys
+from typing import Final, NoReturn
 
 from shared.classes import ShutdownRequested
 from shared.utils import (
+    SHUTDOWN,
     install_shutdown_handler,
     logging_config,
     notify,
-    shutdown,
 )
 
 from .management import container_start, container_stop
@@ -19,25 +20,25 @@ from .supervisor import container_supervisor
 
 ### local constants
 
-logger = logging.getLogger("containerd(main)")
+LOGGER: Final[logging.Logger] = logging.getLogger("containerd(main)")
 
 ### shutdown logic
 
 
 def attempt_shutdown(exit_code: int = 0) -> NoReturn:
     notify("--status", "Stopping...")
-    logger.info("=== Shutting down... ===")
+    LOGGER.info("=== Shutting down... ===")
 
     try:
         container_stop()
     except Exception:
-        logger.exception("Failed to stop Ambourne (container).")
+        LOGGER.exception("Failed to stop Ambourne (container).")
         exit_code = 1
 
-    logger.info("=== Shut down. ===")
+    LOGGER.info("=== Shut down. ===")
     notify("--status", "Stopped.")
 
-    raise SystemExit(exit_code)
+    sys.exit(exit_code)
 
 
 ### main daemon logic
@@ -47,32 +48,32 @@ def main() -> None:
     logging_config()
 
     if os.geteuid() == 0:
-        logger.critical("Please do not run this as an administrator.")
-        raise SystemExit(77)
+        LOGGER.critical("Please do not run this as an administrator.")
+        sys.exit(77)
 
     if not os.environ.get("INVOCATION_ID"):
-        logger.critical("This cannot be run outside of systemd.")
-        raise SystemExit(78)
+        LOGGER.critical("This cannot be run outside of systemd.")
+        sys.exit(78)
 
     try:
-        install_shutdown_handler(shutdown)
+        install_shutdown_handler(SHUTDOWN)
     except Exception:
-        logger.exception("SIGTERM handler installation failed unexpectedly.")
-        attempt_shutdown(1)
+        LOGGER.exception("SIGTERM handler installation failed unexpectedly.")
+        sys.exit(1)
 
     notify("--status", "Starting...")
-    logger.info("=== Starting up... ===")
+    LOGGER.info("=== Starting up... ===")
 
     try:
         container_start()
     except ShutdownRequested:
-        logger.info("Received SIGTERM, shutting down.")
+        LOGGER.info("Received SIGTERM, shutting down.")
         attempt_shutdown()
     except Exception:
-        logger.exception("Ambourne startup failed unexpectedly.")
+        LOGGER.exception("Ambourne startup failed unexpectedly.")
         attempt_shutdown(1)
 
-    logger.info("=== Started up. ===")
+    LOGGER.info("=== Started up. ===")
     notify("--ready", "--status", "Ambourne (container) is running.")
 
     try:
@@ -80,10 +81,10 @@ def main() -> None:
         container_supervisor()
     except ShutdownRequested:
         exit_code = 0
-        logger.info("Received SIGTERM, shutting down.")
+        LOGGER.info("Received SIGTERM, shutting down.")
     except Exception:
         exit_code = 1
-        logger.exception("Supervisor crashed unexpectedly.")
+        LOGGER.exception("Supervisor crashed unexpectedly.")
 
     attempt_shutdown(exit_code)
 

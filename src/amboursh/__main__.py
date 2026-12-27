@@ -2,14 +2,22 @@
 
 ### imports
 
-import os
-
 from shared.classes import CommandError
-from shared.utils import run
+from shared.constants import CONTAINERD_UNIT
+from shared.utils import run_fancy, run_norm
 
-from .errmsg import errmsg_servfail, errmsg_timeout
+from .errmsg import err_message
 from .shell import fallback_shell, main_shell
-from .utils import get_containerd_state, throbber
+
+### containerd state generator 1000
+
+
+def get_containerd_state() -> str:
+    return run_norm(
+        ["systemctl", "--user", "is-failed", CONTAINERD_UNIT],
+        check=False,
+    ).stdout.strip()
+
 
 ### main logic
 
@@ -17,26 +25,28 @@ from .utils import get_containerd_state, throbber
 def main() -> None:
     waited_secs = 0
 
+    run_norm(["clear"], capture=False, check=False)
+
     if get_containerd_state() == "active":
         main_shell()
     elif get_containerd_state() not in ("active", "failed"):
         if get_containerd_state() == "inactive":
             try:
-                run(
-                    ["systemctl", "--user", "start", "ambourne-containerd"],
+                run_norm(
+                    ["systemctl", "--user", "start", CONTAINERD_UNIT],
                     check=False,
                 )
             except (CommandError, OSError):
-                errmsg_servfail()
+                err_message("service")
                 fallback_shell()
 
         while get_containerd_state() not in ("active", "failed"):
             waited_secs = waited_secs + 1
 
-            throbber(os.environ.get("TMSG", ""))
+            run_fancy(msg="Starting...")
 
             if waited_secs > 60:
-                errmsg_timeout()
+                err_message("timeout")
                 fallback_shell()
 
         print()
@@ -44,10 +54,10 @@ def main() -> None:
         if get_containerd_state() == "active":
             main_shell()
         else:
-            errmsg_servfail()
+            err_message("service")
             fallback_shell()
     else:
-        errmsg_servfail()
+        err_message("service")
         fallback_shell()
 
 

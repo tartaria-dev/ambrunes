@@ -26,12 +26,10 @@ def help_msg() -> None:
             -h|--help|help              show this help message
             sys-exec [command(s)...]    execute [command(s)...] on the host (only works inside a container shell)
             restart-ctr                 restart your container shell (warning: terminates all active processes in the container)
-            switch-variant              helper for switching between Tartaria variants
-            switch-shell                helper for switching between the Noctalia and Dux shells
-            enable-dev                  enable system developer mode (makes /usr writeable, changes are ephemeral)
-            disable-dev                 disable system developer mode (if it was previously enabled)
-            enable-ctr                  enable your container shell (if it was previously disabled)
-            disable-ctr                 disable your container shell if not already disabled (return to a normal bash shell)
+            toggle-ctr                  toggle your container shell on or off (return to a normal bash shell when toggled off)
+            switch-variant              helper for switching between Tartaria variants (image rebasing)
+            switch-shell                helper for switching between the Noctalia and Dux shells (sysext switching)
+            toggle-dev                  toggle developer mode on or off (makes /usr writable)
         """)
     )
 
@@ -56,18 +54,14 @@ def main(argv: list[str] | None = None) -> None:
             cmd_sys_exec(args)
         case "restart-ctr":
             cmd_restart_ctr()
+        case "toggle-ctr":
+            cmd_ctr_toggle()
         case "switch-variant":
             cmd_switch_variant()
         case "switch-shell":
             cmd_switch_shell()
-        case "enable-dev":
-            cmd_dev_toggle("enable")
-        case "disable-dev":
-            cmd_dev_toggle("disable")
-        case "enable-ctr":
-            cmd_ctr_toggle("enable")
-        case "disable-ctr":
-            cmd_ctr_toggle("disable")
+        case "toggle-dev":
+            cmd_dev_toggle()
         case _ as seventeenthirtyeight:
             print(f"[!!!] '{seventeenthirtyeight}' is not an option.")
             help_msg()

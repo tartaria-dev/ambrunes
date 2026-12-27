@@ -2,29 +2,27 @@
 
 ### imports
 
-from pathlib import Path
 from typing import Final
 
-### shared constants (RO)
+### rootfs directory groupings
 
-RW_LIB_DIR: Final = Path("/var/lib/ambourne")
-RO_LIB_DIR: Final = Path("/usr/lib/ambrunes")
+MERGED_DIRS: Final[tuple] = ("etc", "var", "srv", "opt", "usr")
+PLACEHOLDER_DIRS: Final[tuple] = ("home", "root", "tmp", "run", "sys", "dev", "proc")
+SYMLINKED_DIRS: Final[tuple] = ("bin", "sbin", "lib", "lib64")
 
-### shared tuples (RO)
+### rootfs directory structures
 
-merged_dirs: Final = ("etc", "var", "srv", "opt", "usr")
-placeholder_dirs: Final = ("home", "root", "tmp", "run", "sys", "dev", "proc")
-symlinked_dirs: Final = ("bin", "sbin", "lib", "lib64")
-
-sfsdir_struct: Final = tuple(f"seeds/{directory}" for directory in ("etc", "var"))
-
-rfsdir_struct: Final = tuple(
+OVERLAY_DIR_STRUCT: Final[tuple] = tuple(
+    f"overlayfs/{directory}/{subdir}"
+    for directory in MERGED_DIRS
+    for subdir in ("work", "upper")
+)
+ROOTFS_DIR_STRUCT: Final[tuple] = tuple(
     f"rootfs/{directory}"
-    for directories in (merged_dirs, placeholder_dirs)
+    for directories in (MERGED_DIRS, PLACEHOLDER_DIRS)
     for directory in directories
 )
-ovldir_struct: Final = tuple(
-    f"overlayfs/{directory}/{subdir}"
-    for directory in merged_dirs
-    for subdir in ("work", "upper")
+
+SEEDS_DIR_STRUCT: Final[tuple] = tuple(
+    f"seeds/{directory}" for directory in ("etc", "var")
 )

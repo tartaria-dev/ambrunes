@@ -2,68 +2,70 @@
 
 ### imports
 
-import getpass
 import logging
 import os
+import pwd
 from pathlib import Path
+from typing import Final
 
-from shared.utils import check_shutdown_state, run, shutdown
+from shared.constants import AMB_CONFIG_DIR
+from shared.utils import SHUTDOWN, check_shutdown_state, run_norm
 
 from .command import container_cmd
+from .constants import USR_CTRNAME, USR_HASH
 from .utilities import (
     filesystemd_call,
     get_filesystemd_state,
-    user_hash,
 )
 
 ### local constants
 
-logger = logging.getLogger("containerd(main_mgmt)")
-user = getpass.getuser()
+LOGGER: Final[logging.Logger] = logging.getLogger("containerd(main_mgmt)")
+USR_NAME: Final[str] = pwd.getpwuid(os.getuid()).pw_name
 
 ### main start/stop actions for the Ambourne container
 
 
 def container_start() -> None:
     while get_filesystemd_state() == "activating":
-        shutdown.wait(1)
+        SHUTDOWN.wait(1)
 
     if get_filesystemd_state() != "active":
         raise RuntimeError("fs daemon failed to start")
 
-    os.makedirs(Path.home() / ".config/ambourne", exist_ok=True)
+    (Path.home() / AMB_CONFIG_DIR).mkdir(parents=True, exist_ok=True)
 
-    logger.info("Starting Ambourne (container) for %s...", user)
+    LOGGER.info("Starting Ambourne (container) for %s...", USR_NAME)
 
     check_shutdown_state()
 
-    logger.info("(1/2) Mounting rootfs.")
+    LOGGER.info("(1/2) Mounting rootfs.")
 
     if (reply := filesystemd_call("mount")) != "mounted":
         raise RuntimeError(f"received response {reply!r} from fs daemon")
 
     check_shutdown_state()
 
-    logger.info("(2/2) Starting container.")
+    LOGGER.info("(2/2) Starting container.")
 
-    container_cmd(user_hash)
+    container_cmd(USR_HASH)
     check_shutdown_state()
 
-    logger.info("Successfully started Ambourne (container) for %s.", user)
+    LOGGER.info("Successfully started Ambourne (container) for %s.", USR_NAME)
 
 
 def container_stop() -> None:
-    logger.info("Stopping Ambourne (container) for %s...", user)
+    LOGGER.info("Stopping Ambourne (container) for %s...", USR_NAME)
 
-    logger.info("(1/2) Stopping container.")
+    LOGGER.info("(1/2) Stopping container.")
 
     try:
-        run(["podman", "container", "stop", "-it", "30", f"ambourne-{user_hash}"])
-        run(["podman", "container", "rm", "-if", f"ambourne-{user_hash}"])
+        run_norm(["podman", "container", "stop", "-it", "30", USR_CTRNAME])
+        run_norm(["podman", "container", "rm", "-if", USR_CTRNAME])
     finally:
-        logger.info("(2/2) Unmounting rootfs.")
+        LOGGER.info("(2/2) Unmounting rootfs.")
 
         if (reply := filesystemd_call("unmount")) != "unmounted":
             raise RuntimeError(f"received response {reply!r} from fs daemon")
 
-        logger.info("Successfully stopped Ambourne (container) for %s.", user)
+        LOGGER.info("Successfully stopped Ambourne (container) for %s.", USR_NAME)

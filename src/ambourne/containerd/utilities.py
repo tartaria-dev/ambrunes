@@ -2,29 +2,25 @@
 
 ### imports
 
-import getpass
 import socket
 
-from shared.utils import run, usr_calchash
+from shared.constants import FILESYSTEMD_UNIT, FS_SOCKET_NAME
+from shared.utils import run_norm
 
-### local constants
-
-user_hash = usr_calchash(getpass.getuser())
-
-### shared daemon utilities
-
-
-def get_filesystemd_state() -> str:
-    return run(
-        ["systemctl", "is-failed", "ambourne-filesystemd"], check=False, timeout=10
-    ).stdout.strip()
+### comms or something
 
 
 def filesystemd_call(action: str, timeout: float = 120) -> str:
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
         sock.settimeout(timeout)
-        sock.connect("/run/ambourne-filesystemd/fsrequests.sock")
+        sock.connect(f"/run/{FILESYSTEMD_UNIT}/{FS_SOCKET_NAME}")
         sock.sendall(f"{action}\n".encode())
 
         with sock.makefile("r") as reply:
             return reply.readline().strip()
+
+
+def get_filesystemd_state() -> str:
+    return run_norm(
+        ["systemctl", "is-failed", FILESYSTEMD_UNIT], check=False, timeout=10
+    ).stdout.strip()

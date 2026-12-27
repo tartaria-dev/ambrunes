@@ -5,60 +5,63 @@
 import logging
 import os
 import socketserver
+import sys
 import threading
+from pathlib import Path
 from typing import Final, NoReturn
 
+from shared.constants import FS_SOCKET_NAME, RO_LIB_DIR
 from shared.utils import (
+    SHUTDOWN,
     install_shutdown_handler,
     logging_config,
     notify,
-    run,
-    shutdown,
+    run_norm,
 )
 
-from .constants import RO_LIB_DIR, sfsdir_struct
+from .constants import SEEDS_DIR_STRUCT
 from .handler import RequestHandler
 from .management import rootfs_clean_all, rootfs_unmount_all
 from .utilities import get_runtime_dir, mount_erofs
 
 ### set constants
 
-logger = logging.getLogger("filesystemd(main)")
-runtime_dir: Final = get_runtime_dir()
-socket_path: Final = runtime_dir / "fsrequests.sock"
+LOGGER: Final[logging.Logger] = logging.getLogger("filesystemd(main)")
+RUNTIME_DIR: Final[Path] = get_runtime_dir()
+SOCKET_PATH: Final[Path] = RUNTIME_DIR / FS_SOCKET_NAME
 
 ### shutdown logic
 
 
 def attempt_shutdown(exit_code: int = 0) -> NoReturn:
-    logger.info("=== Shutting down... ===")
+    LOGGER.info("=== Shutting down... ===")
     notify("--status", "Stopping...")
 
     try:
-        socket_path.unlink(missing_ok=True)
+        SOCKET_PATH.unlink(missing_ok=True)
     except Exception:
-        logger.exception("Unable to unlink socket.")
+        LOGGER.exception("Unable to unlink socket.")
 
     try:
         rootfs_unmount_all()
     except Exception:
-        logger.exception("Unable to unmount rootfs directories.")
+        LOGGER.exception("Unable to unmount rootfs directories.")
 
     try:
-        for directory in sfsdir_struct:
-            run(["umount", runtime_dir / directory], check=True, timeout=15)
+        for directory in SEEDS_DIR_STRUCT:
+            run_norm(["umount", RUNTIME_DIR / directory], check=True, timeout=15)
     except Exception:
-        logger.exception("Unable to unmount static filesystems.")
+        LOGGER.exception("Unable to unmount static filesystems.")
 
     try:
         rootfs_clean_all()
     except Exception:
-        logger.exception("Unable to clean rootfs directories.")
+        LOGGER.exception("Unable to clean rootfs directories.")
 
-    logger.info("=== Shut down. ===")
+    LOGGER.info("=== Shut down. ===")
     notify("--status", "Stopped.")
 
-    raise SystemExit(exit_code)
+    sys.exit(exit_code)
 
 
 ### main daemon logic
@@ -68,51 +71,53 @@ def main() -> None:
     logging_config()
 
     if os.geteuid() != 0:
-        logger.critical("Please run this as an administrator.")
-        raise SystemExit(77)
+        LOGGER.critical("Please run this as an administrator.")
+        sys.exit(77)
 
     notify("--status", "Starting...")
-    logger.info("=== Starting up... ===")
+    LOGGER.info("=== Starting up... ===")
 
     try:
         rootfs_clean_all()
     except Exception:
-        logger.exception("Unable to clean rootfs directories.")
+        LOGGER.exception("Unable to clean rootfs directories.")
 
     try:
-        socket_path.unlink(missing_ok=True)
-        server = socketserver.UnixStreamServer(str(socket_path), RequestHandler)
-        os.chmod(socket_path, 0o666)
+        SOCKET_PATH.unlink(missing_ok=True)
+        REQUEST_SERVER: Final[socketserver.UnixStreamServer] = (
+            socketserver.UnixStreamServer(str(SOCKET_PATH), RequestHandler)
+        )
+        os.chmod(SOCKET_PATH, 0o666)
     except Exception:
-        logger.exception("Socket creation failed unexpectedly.")
+        LOGGER.exception("Socket creation failed unexpectedly.")
         attempt_shutdown(1)
 
     try:
-        for directory in sfsdir_struct:
-            (runtime_dir / directory).mkdir(parents=True, exist_ok=True)
-            mount_erofs(RO_LIB_DIR / f"{directory}.dsk", runtime_dir / directory)
+        for directory in SEEDS_DIR_STRUCT:
+            (RUNTIME_DIR / directory).mkdir(parents=True, exist_ok=True)
+            mount_erofs(RO_LIB_DIR / f"{directory}.dsk", RUNTIME_DIR / directory)
     except Exception:
-        logger.exception("Unable to mount static filesystems.")
+        LOGGER.exception("Unable to mount static filesystems.")
         attempt_shutdown(1)
 
     try:
         install_shutdown_handler(
-            shutdown, lambda: threading.Thread(target=server.shutdown).start()
+            SHUTDOWN, lambda: threading.Thread(target=REQUEST_SERVER.shutdown).start()
         )
     except Exception:
-        logger.exception("SIGTERM handler installation failed unexpectedly.")
+        LOGGER.exception("SIGTERM handler installation failed unexpectedly.")
         attempt_shutdown(1)
 
-    logger.info("=== Started up. ===")
+    LOGGER.info("=== Started up. ===")
     notify("--ready", "--status", "Monitoring for requests.")
 
     try:
         exit_code = 0
-        with server:
-            server.serve_forever()
+        with REQUEST_SERVER:
+            REQUEST_SERVER.serve_forever()
     except Exception:
         exit_code = 1
-        logger.exception("Request handler crashed unexpectedly.")
+        LOGGER.exception("Request handler crashed unexpectedly.")
 
     attempt_shutdown(exit_code)
 
