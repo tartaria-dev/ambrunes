@@ -13,3 +13,5 @@ def confirmation_prompt() -> None:
     except (KeyboardInterrupt, EOFError):
         print("[-i-] Aborting.")
         sys.exit(0)
+
+    print("\033[F\033[2K", end="", flush=True)

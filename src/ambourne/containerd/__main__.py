@@ -50,8 +50,7 @@ def main() -> None:
     if os.geteuid() == 0:
         LOGGER.critical("Please do not run this as an administrator.")
         sys.exit(77)
-
-    if not os.environ.get("INVOCATION_ID"):
+    elif not os.environ.get("INVOCATION_ID"):
         LOGGER.critical("This cannot be run outside of systemd.")
         sys.exit(78)
 

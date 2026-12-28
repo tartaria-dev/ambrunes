@@ -15,7 +15,7 @@ from shared.utils import run_fancy, run_norm
 
 def main() -> None:
     if os.getuid() != 0:
-        print("[!!!] Please run this as root.")
+        print("[!!!] Please run this as an administrator.")
         sys.exit(1)
 
     arg = sys.argv[1] if len(sys.argv) > 1 else ""

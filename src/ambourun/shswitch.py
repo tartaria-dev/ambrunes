@@ -27,7 +27,7 @@ def cmd_switch_shell() -> None:
     exit_code = 0
 
     print(
-        textwrap.dedent(f"""
+        textwrap.dedent(f"""\
         [-i-] Switching desktop shells from {CURRENT_SHELL} to {TARGET_SHELL}.
         [-i-] Press Enter to proceed, or CTRL+C to abort.
         """)

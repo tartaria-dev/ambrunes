@@ -28,7 +28,7 @@ def cmd_switch_variant() -> None:
         run_norm(["clear"], capture=False, check=False)
 
         print(
-            textwrap.dedent(f"""
+            textwrap.dedent(f"""\
                 [---] Choose a channel by number. If you don't want to change channels, select the current one.
                 [---] Current channel: {CURRENT_VARIANT[0]}
 
@@ -54,7 +54,7 @@ def cmd_switch_variant() -> None:
         run_norm(["clear"], capture=False, check=False)
 
         print(
-            textwrap.dedent(f"""
+            textwrap.dedent(f"""\
                 [---] Choose a base OS by number. If you don't want to change base OS'es, select the current one.
                 [---] Current base OS: {CURRENT_BASEOS}
 
@@ -87,14 +87,14 @@ def cmd_switch_variant() -> None:
     run_norm(["clear"], capture=False, check=False)
 
     print(
-        textwrap.dedent(f"""
+        textwrap.dedent(f"""\
             [-i-] Switching variants from {"-".join(CURRENT_VARIANT)} to {target_variant}.
             [-i-] Press Enter to proceed, or CTRL+C to abort.
             """)
     )
 
     confirmation_prompt()
-    print("[-i-] Please authenticate when prompted.")
+    print("[-i-] Please authenticate when prompted.\n")
 
     try:
         run_norm(

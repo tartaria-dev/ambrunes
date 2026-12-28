@@ -15,7 +15,7 @@ from shared.utils import run_fancy
 
 def main() -> None:
     if os.getuid() != 0:
-        print("[!!!] Please run this as root.")
+        print("[!!!] Please run this as an administrator.")
         sys.exit(1)
     elif len(sys.argv) < 2:
         print("[!!!] Insufficient arguments.")

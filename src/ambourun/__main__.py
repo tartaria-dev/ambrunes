@@ -2,6 +2,7 @@
 
 ### imports
 
+import os
 import sys
 import textwrap
 
@@ -24,13 +25,14 @@ def help_msg() -> None:
 
         options:
             -h|--help|help              show this help message
-            sys-exec [command(s)...]    execute [command(s)...] on the host (only works inside a container shell)
-            restart-ctr                 restart your container shell (warning: terminates all active processes in the container)
+            exec [command(s)...]        execute [command(s)...] on the host (only works inside a container shell)
             toggle-ctr                  toggle your container shell on or off (return to a normal bash shell when toggled off)
+            toggle-dev                  toggle developer mode on or off (makes /usr writable)
+            restart-ctr                 restart your container shell (warning: terminates all active processes in the container)
             switch-variant              helper for switching between Tartaria variants (image rebasing)
             switch-shell                helper for switching between the Noctalia and Dux shells (sysext switching)
-            toggle-dev                  toggle developer mode on or off (makes /usr writable)
-        """)
+        """),
+        end="",
     )
 
 
@@ -40,7 +42,10 @@ def help_msg() -> None:
 def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
 
-    if not argv:
+    if os.getuid() == 0:
+        print("[!!!] Please do not run this as an administrator.")
+        sys.exit(1)
+    elif not argv:
         print("[!!!] No option was given.")
         help_msg()
         sys.exit(2)
@@ -50,18 +55,18 @@ def main(argv: list[str] | None = None) -> None:
     match command:
         case "-h" | "--help" | "help":
             help_msg()
-        case "sys-exec":
+        case "exec":
             cmd_sys_exec(args)
-        case "restart-ctr":
-            cmd_restart_ctr()
         case "toggle-ctr":
             cmd_ctr_toggle()
+        case "toggle-dev":
+            cmd_dev_toggle()
+        case "restart-ctr":
+            cmd_restart_ctr()
         case "switch-variant":
             cmd_switch_variant()
         case "switch-shell":
             cmd_switch_shell()
-        case "toggle-dev":
-            cmd_dev_toggle()
         case _ as seventeenthirtyeight:
             print(f"[!!!] '{seventeenthirtyeight}' is not an option.")
             help_msg()
