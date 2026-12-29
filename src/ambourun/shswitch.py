@@ -102,18 +102,18 @@ def cmd_switch_shell() -> None:
         exit_code = 1
 
     try:
-        step = 1
-
-        for action in (
-            ["daemon-reload"],
-            ["reset-failed", DESKTOP_SHELL_UNIT],
-            ["start", DESKTOP_SHELL_UNIT],
-        ):
-            run_fancy(
-                [*CMD_SPAWN, "systemctl", "--user", *action],
-                msg=f"({step}/3) Starting desktop shell...",
-            )
-            step = step + 1
+        run_fancy(
+            [*CMD_SPAWN, "systemctl", "--user", "daemon-reload"],
+            msg="Reloading systemd (user) daemon...",
+        )
+        run_fancy(
+            [*CMD_SPAWN, "systemctl", "--user", "reset-failed", DESKTOP_SHELL_UNIT],
+            msg="Resetting desktop shell service...",
+        )
+        run_fancy(
+            [*CMD_SPAWN, "systemctl", "--user", "start", DESKTOP_SHELL_UNIT],
+            msg="Starting desktop shell...",
+        )
 
         time.sleep(3)
 

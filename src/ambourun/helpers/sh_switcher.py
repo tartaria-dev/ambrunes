@@ -62,12 +62,12 @@ def main() -> None:
 
     try:
         run_fancy(
-            ["systemctl", "daemon-reload"], msg="(1/3) Reloading system daemon..."
+            ["systemctl", "daemon-reload"], msg="Reloading systemd (system) daemon..."
         )
-        run_fancy(["systemd-sysusers"], msg="(2/3) Refreshing system users...")
+        run_fancy(["systemd-sysusers"], msg="Refreshing system users...")
         run_fancy(
             ["systemd-tmpfiles", "--create", "--prefix=/var"],
-            msg="(3/3) Refreshing system files...",
+            msg="Updating system files...",
         )
     except (CommandError, OSError) as err:
         print(f"[!!!] Failed to refresh system state: {err}")
