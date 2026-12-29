@@ -86,4 +86,4 @@ def cmd_ctr_toggle() -> None:
         print(f"[!!!] Failed to modify marker file: {err}")
         sys.exit(1)
 
-    print(f"\n[-i-] Your container shell is now {target_amb_state}.")
+    print(f"[-i-] Your container shell is now {target_amb_state}.")
