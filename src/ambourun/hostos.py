@@ -21,16 +21,18 @@ from .utilities import confirmation_prompt
 ### host command execution logic
 
 
-def cmd_sys_exec(args: list[str]) -> None:
+def cmd_sys_exec(args: list[str], *, root: bool) -> None:
+    pkexec = ["host-spawn"] if root else []
+
     if not AMB_IS_ENVIRON:
         print("[!!!] This cannot be run outside of your container shell.")
         sys.exit(1)
 
     if args:
-        cmd = ["env", "AMB_BYPASS=1", "bash", "-lic", " ".join(args)]
+        cmd = [*pkexec, "env", "AMB_BYPASS=1", "bash", "-lic", " ".join(args)]
     else:
         prefix = "\033[36m[host] \033[0m"
-        cmd = ["env", f"SHELL_PROMPT_PREFIX={prefix}", "fish", "-l"]
+        cmd = [*pkexec, "env", f"SHELL_PROMPT_PREFIX={prefix}", "fish", "-l"]
         print()  # we LOVE making output look good (we LOVE casting spells)
 
     sys.exit(

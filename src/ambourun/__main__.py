@@ -26,6 +26,7 @@ def help_msg() -> None:
         options:
             -h|--help|help              show this help message
             exec [command(s)...]        execute [command(s)...] on the host (only works inside a container shell)
+            pkexec [command(s)...]      execute [command(s)...] on the host as root (only works inside a container shell)
             toggle-ctr                  toggle your container shell on or off (return to a normal bash shell when toggled off)
             toggle-dev                  toggle developer mode on or off (makes /usr writable)
             restart-ctr                 restart your container shell (warning: terminates all active processes in the container)
@@ -46,7 +47,7 @@ def main(argv: list[str] | None = None) -> None:
         print("[!!!] Please do not run this as an administrator.")
         sys.exit(1)
     elif not argv:
-        print("[!!!] No option was given.")
+        print("[!!!] No option was given.\n")
         help_msg()
         sys.exit(2)
 
@@ -56,7 +57,9 @@ def main(argv: list[str] | None = None) -> None:
         case "-h" | "--help" | "help":
             help_msg()
         case "exec":
-            cmd_sys_exec(args)
+            cmd_sys_exec(args, root=False)
+        case "pkexec":
+            cmd_sys_exec(args, root=True)
         case "toggle-ctr":
             cmd_ctr_toggle()
         case "toggle-dev":
@@ -68,7 +71,7 @@ def main(argv: list[str] | None = None) -> None:
         case "switch-shell":
             cmd_switch_shell()
         case _ as seventeenthirtyeight:
-            print(f"[!!!] '{seventeenthirtyeight}' is not an option.")
+            print(f"[!!!] '{seventeenthirtyeight}' is not an option.\n")
             help_msg()
             sys.exit(2)
 
