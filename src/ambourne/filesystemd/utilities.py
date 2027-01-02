@@ -48,6 +48,10 @@ def get_usr_subids(user: str, file: Path) -> tuple[int, int] | None:
 def mount_erofs(src_dir: Path, dest_dir: Path) -> None:
     run_norm(
         [
+            "aa-exec",
+            "-p",
+            "unconfined",
+            "--",
             "mount",
             "-o",
             "ro,acl,loop,user_xattr",
@@ -72,6 +76,10 @@ def mount_overlay(
 ) -> None:
     run_norm(
         [
+            "aa-exec",
+            "-p",
+            "unconfined",
+            "--",
             "mount",
             "-t",
             "overlay",
