@@ -26,7 +26,7 @@ def help_msg() -> None:
         options:
             -h|--help|help              show this help message
             exec [command(s)...]        execute [command(s)...] on the host (only works inside a container shell)
-            pkexec [command(s)...]      execute [command(s)...] on the host as root (only works inside a container shell)
+            rexec [command(s)...]       execute [command(s)...] on the host as root (only works inside a container shell)
             toggle-ctr                  toggle your container shell on or off (return to a normal bash shell when toggled off)
             toggle-dev                  toggle developer mode on or off (makes /usr writable)
             restart-ctr                 restart your container shell (warning: terminates all active processes in the container)
